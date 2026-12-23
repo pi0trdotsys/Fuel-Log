@@ -1,0 +1,45 @@
+# Once a week turns the European Commission's Weekly Oil Bulletin into a small prices.json and publishes it on
+# the "data" branch, where the app downloads it from. The branch is a single commit that is replaced every
+# time, so main and its history stay untouched. If the script finds anything suspicious it fails and the
+# previous file stays.
+name: Fuel prices
+
+on:
+  schedule:
+    # The bulletin holds Monday's prices and appears later in the week; two tries in case it is late.
+    - cron: "17 14 * * 4"
+    - cron: "17 6 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prices
+
+jobs:
+  update:
+    name: Update prices
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Convert the bulletin
+        run: |
+          mkdir "$RUNNER_TEMP/data"
+          python3 scripts/update-prices.py "$RUNNER_TEMP/data/prices.json"
+      - name: Publish on the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git commit -qm "chore: update fuel prices"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

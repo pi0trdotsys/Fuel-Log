@@ -1,164 +1,72 @@
 package app.tankowanie.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tankowanie.data.Entry
 import app.tankowanie.data.Kind
+import app.tankowanie.data.Snapshot
 import app.tankowanie.data.Stats
 import app.tankowanie.data.Tank
 import app.tankowanie.data.formatKm
 import app.tankowanie.data.formatLitres
 import app.tankowanie.data.formatMoney
 import app.tankowanie.data.formatPricePerLitre
-import app.tankowanie.data.frequentTrips
 import app.tankowanie.data.plainConsumption
-import kotlinx.coroutines.launch
-
-private val Edge = 20.dp
 
 @Composable
-fun JournalScreen(entries: List<Entry>, onSave: (Entry) -> Unit, onDelete: (Entry) -> Unit) {
-    val stats = remember(entries) { Stats.of(entries) }
-    // Otwarty formularz: rodzaj wpisu i id (0 = nowy). Przeżywa obrót ekranu.
-    var formKind by rememberSaveable { mutableStateOf<Kind?>(null) }
-    var formId by rememberSaveable { mutableStateOf(0L) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    fun open(kind: Kind, id: Long = 0) {
-        formId = id
-        formKind = kind
-    }
-
-    Scaffold(
-        topBar = { Result(stats) },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                    .navigationBarsPadding().padding(horizontal = Edge, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                BigButton("Podróż", Modifier.weight(1f)) { open(Kind.TRIP) }
-                BigButton("Tankowanie", Modifier.weight(1f)) { open(Kind.REFUEL) }
-            }
-        },
-    ) { padding ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-            stats.tanks.asReversed().forEachIndexed { index, tank ->
-                item { TankHeader(tank, first = index == 0) }
-                items(tank.entries.asReversed(), key = { it.id }) { entry ->
-                    EntryRow(entry, stats) { open(entry.kind, entry.id) }
-                }
+fun JournalList(snapshot: Snapshot, padding: PaddingValues, onOpen: (Entry) -> Unit) {
+    val stats = snapshot.stats
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+        snapshot.forecast?.let { item(key = "dlaczego") { Reasons(it.reasons) } }
+        stats.tanks.asReversed().forEachIndexed { index, tank ->
+            item { TankHeader(tank, first = index == 0) }
+            items(tank.entries.asReversed(), key = { it.id }) { entry ->
+                EntryRow(entry, stats) { onOpen(entry) }
             }
         }
     }
-
-    formKind?.let { kind ->
-        EntrySheet(
-            kind = kind,
-            existing = entries.find { it.id == formId },
-            suggestions = remember(entries) { frequentTrips(entries, limit = 3) },
-            stats = stats,
-            onDismiss = { formKind = null },
-            onSave = {
-                onSave(it)
-                formKind = null
-            },
-            onDelete = { entry ->
-                onDelete(entry)
-                formKind = null
-                scope.launch {
-                    val result = snackbar.showSnackbar("Usunięto wpis", actionLabel = "Cofnij")
-                    if (result == SnackbarResult.ActionPerformed) onSave(entry)
-                }
-            },
-        )
-    }
 }
 
+/** Prognoza ma być do sprawdzenia, a nie do wierzenia na słowo. */
 @Composable
-fun BigButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(
-        onClick,
-        modifier.heightIn(min = 60.dp),
-        enabled = enabled,
-        shape = RoundedCornerShape(6.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp),
-    ) { Text(text, fontSize = 18.sp) }
-}
-
-/** Jedna liczba, po którą otwiera się tę aplikację. */
-@Composable
-private fun Result(stats: Stats) {
-    Column(
-        Modifier.fillMaxWidth().background(SignYellow).statusBarsPadding()
-            .padding(start = Edge, end = Edge, top = 20.dp, bottom = 16.dp)
-            .semantics(mergeDescendants = true) {},
-    ) {
-        val average = stats.averageConsumption
-        if (average == null) {
-            Text(
-                if (stats.tanks.any { it.closed }) {
-                    "Spalanie policzę po następnym tankowaniu do pełna."
-                } else {
-                    "Zatankuj do pełna i dodaj wpis. Od tego momentu liczę spalanie."
-                },
-                color = SignInk,
-                fontSize = 22.sp,
-                lineHeight = 30.sp,
-            )
-            return@Column
+private fun Reasons(reasons: List<String>) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 48.dp).padding(horizontal = Edge),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Skąd ta prognoza", Modifier.weight(1f), fontSize = 16.sp)
+            Text(if (open) "Ukryj" else "Pokaż", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
         }
-        // Rozmiar w dp: ta liczba i tak jest ogromna, a powiększona nie zmieściłaby się z jednostką.
-        val huge = with(LocalDensity.current) { 104.dp.toSp() }
-        Row {
-            Text(
-                plainConsumption(average), Modifier.alignByBaseline(),
-                color = SignInk, style = numbers(huge, bold = true).copy(lineHeight = huge),
-            )
-            Text(
-                "l/100 km", Modifier.alignByBaseline().padding(start = 10.dp),
-                color = SignInk, style = numbers(26.sp),
-            )
+        if (open) Column(Modifier.padding(horizontal = Edge).padding(bottom = 8.dp)) {
+            reasons.forEach {
+                Text(it, Modifier.padding(bottom = 10.dp), fontSize = 16.sp, lineHeight = 23.sp)
+            }
         }
-        val tanks = if (stats.measuredTanks == 1) "1 baku" else "${stats.measuredTanks} baków"
-        val cost = stats.tripCostGrosze(1000)?.let(::formatMoney)
-        Text("Średnio z $tanks, $cost za 100\u00A0km", color = SignInk, fontSize = 16.sp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -201,7 +109,10 @@ private fun EntryRow(entry: Entry, stats: Stats, onClick: () -> Unit) {
     ) {
         Text(formatDate(entry.timeMs), Modifier.alignByBaseline().width(dateWidth), color = quiet, fontSize = 15.sp)
         if (isTrip) {
-            Text(formatKm(entry.tenthsKm), Modifier.alignByBaseline().weight(1f), style = numbers(20.sp))
+            Column(Modifier.alignByBaseline().weight(1f)) {
+                Text(formatKm(entry.tenthsKm), style = numbers(20.sp))
+                if (entry.measured) Text(formatDuration(entry.durationS), color = quiet, style = numbers(16.sp))
+            }
             stats.tripCostGrosze(entry.tenthsKm)?.let {
                 Text("ok. ${formatMoney(it)}", Modifier.alignByBaseline(), color = quiet, style = numbers(18.sp))
             }
@@ -216,4 +127,9 @@ private fun EntryRow(entry: Entry, stats: Stats, onClick: () -> Unit) {
             Text(formatMoney(entry.grosze), Modifier.alignByBaseline(), style = numbers(20.sp, bold = true))
         }
     }
+}
+
+fun formatDuration(seconds: Int): String {
+    val minutes = (seconds + 30) / 60
+    return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }

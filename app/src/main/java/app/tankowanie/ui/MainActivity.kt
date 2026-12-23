@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.tankowanie.background.DailyWorker
 
 class MainActivity : ComponentActivity() {
     private val model: JournalViewModel by viewModels()
@@ -17,10 +18,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Pod paskiem stanu jest zawsze żółte tło, więc ikony muszą być ciemne.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
+        DailyWorker.schedule(this)
         setContent {
             JournalTheme {
-                val entries by model.entries.collectAsState()
-                entries?.let { JournalScreen(it, onSave = model::save, onDelete = model::delete) }
+                val snapshot by model.snapshot.collectAsState()
+                snapshot?.let { AppScreen(it, model::save, model::delete, model::change) }
             }
         }
     }

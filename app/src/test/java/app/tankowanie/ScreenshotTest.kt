@@ -21,9 +21,14 @@ import androidx.lifecycle.Lifecycle
 import app.tankowanie.car.HomeScreen
 import app.tankowanie.data.Entry
 import app.tankowanie.data.EntryDao
-import app.tankowanie.ui.JournalScreen
+import app.tankowanie.data.PriceStore
+import app.tankowanie.data.Settings
+import app.tankowanie.data.Snapshot
+import app.tankowanie.ui.AppScreen
 import app.tankowanie.ui.JournalTheme
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -40,24 +45,38 @@ import org.robolectric.annotation.GraphicsMode
 class ScreenshotTest {
     @get:Rule val rule = createComposeRule()
 
+    /** Dwa miesiące zwykłej jazdy: dojazdy, weekendy i cztery tankowania. */
     private val sample = run {
-        val day = 86_400_000L
-        val now = System.currentTimeMillis()
-        listOf(
-            21 to Entry.refuel(4612, 29470), 20 to Entry.trip(184), 18 to Entry.trip(3120),
-            17 to Entry.trip(184), 14 to Entry.trip(2075), 13 to Entry.refuel(3987, 25676),
-            12 to Entry.trip(184), 10 to Entry.trip(960), 9 to Entry.refuel(1500, 9585, fullTank = false),
-            8 to Entry.trip(4130), 6 to Entry.trip(426), 5 to Entry.refuel(2874, 18249),
-            3 to Entry.trip(184), 1 to Entry.trip(735), 0 to Entry.trip(184),
-        ).mapIndexed { i, (ago, e) -> e.copy(id = i + 1L, timeMs = now - ago * day + i) }.reversed()
+        val today = LocalDate.now()
+        val list = mutableListOf<Entry>()
+        fun at(ago: Int, hour: Int) =
+            today.minusDays(ago.toLong()).atTime(hour, 5).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        fun gps(ago: Int, hour: Int, tenths: Int, minutes: Int, max: Int, brakes: Int = 0) {
+            list += Entry.trip(tenths, at(ago, hour)).copy(
+                durationS = minutes * 60, movingS = minutes * 49, maxKmh = max, harshBrakes = brakes, harshStarts = brakes / 2,
+            )
+        }
+        for (ago in 58 downTo 1) when (today.minusDays(ago.toLong()).dayOfWeek.value) {
+            in 1..5 -> { gps(ago, 7, 184, 31, 93, if (ago % 9 == 0) 1 else 0); gps(ago, 16, 191, 38, 91) }
+            6 -> gps(ago, 11, if (ago % 4 == 0) 1240 else 426, if (ago % 4 == 0) 84 else 40, 134, 2)
+            else -> list += Entry.trip(120, at(ago, 12))
+        }
+        for ((ago, litres, price) in listOf(Triple(57, 4120, 6.49), Triple(42, 3610, 6.05), Triple(27, 3840, 5.79), Triple(12, 3590, 5.92))) {
+            list += Entry.refuel(litres, (litres * price).toInt(), true, at(ago, 19))
+        }
+        list.sortedByDescending { it.timeMs }.let { l -> l.mapIndexed { i, e -> e.copy(id = (l.size - i).toLong()) } }
     }
+
+    private fun snapshot(entries: List<Entry> = sample) = Snapshot(
+        entries, Settings(tankLitres = 50), PriceStore.get(RuntimeEnvironment.getApplication()).prices.value,
+    )
 
     private fun save(name: String, bitmap: Bitmap) =
         File("build/screens/$name.png").apply { parentFile!!.mkdirs() }
             .outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
     private fun app(dark: Boolean = false, entries: List<Entry> = sample) = rule.setContent {
-        JournalTheme(dark) { JournalScreen(entries, {}, {}) }
+        JournalTheme(dark) { AppScreen(snapshot(entries), {}, {}, {}) }
     }
 
     private fun shot(name: String, dialog: Boolean = false) {
@@ -71,6 +90,30 @@ class ScreenshotTest {
     @Test fun empty() { app(entries = emptyList()); shot("telefon-pusty") }
 
     @Test @Config(fontScale = 1.6f) fun bigFont() { app(); shot("telefon-duza-czcionka") }
+
+    @Test @Config(qualifiers = "pl-w411dp-h2300dp-xhdpi") fun stats() {
+        app()
+        rule.onNodeWithText("Statystyki").performClick()
+        shot("statystyki")
+    }
+
+    @Test fun settings() {
+        app()
+        rule.onNodeWithText("Ustawienia").performClick()
+        shot("ustawienia")
+    }
+
+    @Test fun reasons() {
+        app()
+        rule.onNodeWithText("Skąd ta prognoza").performClick()
+        shot("prognoza")
+    }
+
+    @Test @Config(qualifiers = "pl-w411dp-h2300dp-xhdpi") fun statsDark() {
+        app(dark = true)
+        rule.onNodeWithText("Statystyki").performClick()
+        shot("statystyki-ciemne")
+    }
 
     @Test fun trip() {
         app()
@@ -98,10 +141,10 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "pl-w800dp-h480dp-land-xhdpi") fun car() {
         val dao = object : EntryDao {
             override fun all() = flowOf(sample)
-            override suspend fun save(entry: Entry) = Unit
+            override suspend fun save(entry: Entry) = 0L
             override suspend fun delete(id: Long) = Unit
         }
-        val home = HomeScreen(TestCarContext.createCarContext(RuntimeEnvironment.getApplication()), dao)
+        val home = HomeScreen(TestCarContext.createCarContext(RuntimeEnvironment.getApplication()), dao, flowOf(snapshot()))
         ScreenController(home).moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
         val rows = (home.onGetTemplate() as ListTemplate).singleList!!.items.map { it as CarRow }

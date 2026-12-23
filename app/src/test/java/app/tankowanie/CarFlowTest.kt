@@ -15,7 +15,11 @@ import androidx.lifecycle.Lifecycle
 import app.tankowanie.car.HomeScreen
 import app.tankowanie.data.Entry
 import app.tankowanie.data.EntryDao
+import app.tankowanie.data.PriceStore
+import app.tankowanie.data.Settings
+import app.tankowanie.data.Snapshot
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,7 +34,10 @@ import org.robolectric.annotation.Config
 private class FakeDao(vararg start: Entry) : EntryDao {
     val data = MutableStateFlow(start.toList())
     override fun all() = data
-    override suspend fun save(entry: Entry) = data.update { listOf(entry.copy(id = it.size + 1L)) + it }
+    override suspend fun save(entry: Entry): Long {
+        data.update { listOf(entry.copy(id = it.size + 1L)) + it }
+        return data.value.first().id
+    }
     override suspend fun delete(id: Long) = data.update { list -> list.filter { it.id != id } }
 }
 
@@ -45,7 +52,7 @@ class CarFlowTest {
     }
 
     private fun start(dao: EntryDao): HomeScreen {
-        val home = HomeScreen(car, dao)
+        val home = HomeScreen(car, dao, dao.all().map { Snapshot(it, Settings(tankLitres = 50), PriceStore.get(car).prices.value) })
         car.getCarService(ScreenManager::class.java).push(home)
         ScreenController(home).moveToState(Lifecycle.State.RESUMED)
         idle()
@@ -126,6 +133,7 @@ class CarFlowTest {
         )
         idle()
         assertEquals(before, titles())
-        assertEquals("7,0 l/100 km", rows()[2].texts.first().toString())
+        assertEquals("Ok. 714 km", rows()[2].texts.first().toString())
+        assertEquals("7,0 l/100 km", rows()[4].texts.first().toString())
     }
 }

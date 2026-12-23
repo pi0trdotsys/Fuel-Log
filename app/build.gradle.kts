@@ -23,7 +23,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions.unitTests {
+        isIncludeAndroidResources = true
+        // Klasy testów są od siebie niezależne; trzy procesy mieszczą się też w pamięci CI.
+        all { it.maxParallelForks = 3 }
+    }
 }
 
 ksp {
@@ -37,6 +41,7 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+    implementation(libs.work.runtime)
     implementation(libs.car.app)
     implementation(libs.car.app.projected)
 

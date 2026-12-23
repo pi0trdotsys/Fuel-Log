@@ -98,13 +98,16 @@ fun EntrySheet(
 
     fun build(tenthsKm: Int? = parseKm(km)): Entry? {
         val time = timeMs ?: System.currentTimeMillis()
-        val entry = when (kind) {
-            Kind.TRIP -> Entry.trip(tenthsKm ?: return null, time)
+        return when (kind) {
+            Kind.TRIP -> {
+                val distance = tenthsKm ?: return null
+                // Poprawka dystansu nie kasuje tego, co zmierzył GPS.
+                existing?.copy(tenthsKm = distance, timeMs = time) ?: Entry.trip(distance, time)
+            }
             Kind.REFUEL -> Entry.refuel(
                 parseLitres(litres) ?: return null, parseMoney(amount) ?: return null, full, time,
-            )
+            ).copy(id = existing?.id ?: 0)
         }
-        return entry.copy(id = existing?.id ?: 0)
     }
 
     ModalBottomSheet(
@@ -167,7 +170,7 @@ fun EntrySheet(
 }
 
 @Composable
-private fun FormRow(modifier: Modifier, label: String, value: @Composable () -> Unit) {
+internal fun FormRow(modifier: Modifier, label: String, value: @Composable () -> Unit) {
     Row(modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), fontSize = 17.sp)
         value()
@@ -186,7 +189,7 @@ private fun Hint(text: String?) {
 }
 
 @Composable
-private fun NumberField(
+internal fun NumberField(
     label: String,
     unit: String,
     value: String,

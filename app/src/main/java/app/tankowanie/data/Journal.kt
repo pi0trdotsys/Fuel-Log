@@ -1,6 +1,7 @@
 package app.tankowanie.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Query
@@ -15,14 +16,14 @@ interface EntryDao {
     fun all(): Flow<List<Entry>>
 
     @Upsert
-    suspend fun save(entry: Entry)
+    suspend fun save(entry: Entry): Long
 
     @Query("DELETE FROM entries WHERE id = :id")
     suspend fun delete(id: Long)
 }
 
 /** Jedna baza dla telefonu i Android Auto. Oba ekrany obserwują [EntryDao.all]. */
-@Database(entities = [Entry::class], version = 1)
+@Database(entities = [Entry::class], version = 2, autoMigrations = [AutoMigration(from = 1, to = 2)])
 abstract class Journal : RoomDatabase() {
     abstract fun entries(): EntryDao
 

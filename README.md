@@ -7,26 +7,34 @@
 [![CI](https://github.com/pi0trdotsys/Fuel-Log/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Fuel-Log/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/pi0trdotsys/Fuel-Log)](LICENSE)
 
-A small Android app with one job: you enter every trip (kilometres) and every refuel (litres and amount), and it calculates the rest. The same journal is available on the phone and on the car screen. The interface is in Polish and the app is called **Tankowanie** on the phone.
+A small Android app that tells you how far you can still drive and when to refuel. You enter refuels (litres and amount); trips are recorded by the app when the phone connects to the car, or entered by hand. The same journal is available on the phone and on the car screen. The interface is in Polish and the app is called **Tankowanie** on the phone.
 
-![Phone screens: journal, trip form, refuel form, dark mode](docs/screens/phone.png)
+![Phone screens: range and refuel advice, statistics, settings, dark mode](docs/screens/phone.png)
 
-*Rendered from the app code with sample data; the dimmed background behind the forms is composited.*
+*Rendered from the app code with sample data.*
 
 ## Features
 
+- Remaining range, the day to refuel by, how many litres and roughly how much it will cost, with the reasons listed
+- Optional automatic trips: distance, time, speed and harsh braking measured with GPS while the phone is connected to the car
+- Average fuel prices in Poland, updated weekly
+- Statistics: distance, driving time, speeds, driving style, consumption per tank, your prices against the average
+- One reminder per tank when it is time to refuel
 - Average consumption, cost of 100 km and an estimated cost of every trip
 - History split into tanks, each with its own consumption and distance
 - Trip: one number, or one tap for the most frequent distances
 - Refuel: litres, amount, and whether the tank was filled up; the price per litre is shown while typing
 - Android Auto: the same entries in two or three short steps
-- No account, no internet permission, no analytics; the data stays in the app's database on the phone (Android's own backup may include it)
+- No account, no analytics. The internet is used only to download fuel prices; nothing is sent. The journal stays on the phone (Android's own backup may include it), and of a GPS trip only totals are saved, never the route
 
 ## How it works
 
 - Consumption is measured from one full tank to the next: litres added after the first full tank, divided by the trips entered in between. The first result appears after the second full refuel.
 - Partial refuels count towards the current tank.
-- The app knows only the kilometres you enter, so a forgotten trip makes the consumption look higher.
+- The app knows only the kilometres in the journal, so a missing trip makes the consumption look higher, and a trip missing since the last refuel makes the range look longer.
+- Range is the last full tank plus partial refuels minus the fuel burnt by the trips since then. The refuel date comes from your usual kilometres on each weekday over the last eight weeks, with a margin for busier days, and keeps 15% of the tank in reserve.
+- Prices move the advice only when they say something. In 160 weeks of data, petrol and diesel usually kept falling after a fall, but an ordinary rise predicted nothing. The gain is small, about 3-4 grosze per litre for a week of waiting.
+- Prices come from the European Commission's [Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en). A [weekly workflow](.github/workflows/prices.yml) converts them to a small file on the `data` branch, and the app downloads that file.
 - Android Auto shows an app that runs on the phone, so both screens use the same Room database and there is nothing to synchronise.
 
 ## Tech stack
@@ -52,7 +60,8 @@ A real car only runs apps like this one when they are installed from a trusted s
 
 ## Known limitations
 
-- Not yet tried on a physical phone, in the Desktop Head Unit or in a car; so far it is covered by automated tests
+- Not yet tried on a physical phone, in the Desktop Head Unit or in a car; so far it is covered by automated tests. This matters most for automatic trips, which depend on Bluetooth, GPS and the phone's battery saving
+- Fuel prices are national averages, not prices at a particular station
 - A fuel journal does not match any Android Auto category on Google Play; the app declares the closest one (POI), so a public listing for cars is unlikely to pass review
 - One car, one phone; entries can be edited and deleted only on the phone
 

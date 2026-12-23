@@ -8,6 +8,7 @@ import androidx.car.app.SessionInfo
 import androidx.car.app.validation.HostValidator
 import app.tankowanie.BuildConfig
 import app.tankowanie.data.Journal
+import app.tankowanie.data.Snapshot
 
 class JournalCarService : CarAppService() {
     override fun createHostValidator(): HostValidator =
@@ -21,6 +22,6 @@ class JournalCarService : CarAppService() {
 
     override fun onCreateSession(sessionInfo: SessionInfo): Session = object : Session() {
         override fun onCreateScreen(intent: Intent): Screen =
-            HomeScreen(carContext, Journal.dao(carContext))
+            HomeScreen(carContext, Journal.dao(carContext), Snapshot.flow(carContext))
     }
 }

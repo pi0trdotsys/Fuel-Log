@@ -7,26 +7,34 @@
 [![CI](https://github.com/pi0trdotsys/Fuel-Log/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Fuel-Log/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/pi0trdotsys/Fuel-Log)](LICENSE)
 
-Mała aplikacja na Androida do jednej rzeczy: wpisujesz każdą podróż (kilometry) i każde tankowanie (litry i kwotę), a resztę liczy ona. Ten sam dziennik jest na telefonie i na ekranie auta. Na telefonie aplikacja nazywa się **Tankowanie**.
+Mała aplikacja na Androida, która mówi, ile jeszcze przejedziesz i kiedy zatankować. Tankowania (litry i kwotę) wpisujesz sam, a podróże aplikacja zapisuje, gdy telefon połączy się z autem; można je też wpisać ręcznie. Ten sam dziennik jest na telefonie i na ekranie auta. Na telefonie aplikacja nazywa się **Tankowanie**.
 
-![Ekrany telefonu: dziennik, formularz podróży, formularz tankowania, tryb ciemny](docs/screens/phone.png)
+![Ekrany telefonu: zasięg i rada, statystyki, ustawienia, tryb ciemny](docs/screens/phone.png)
 
-*Obraz wygenerowany z kodu aplikacji na przykładowych danych; przyciemnione tło za formularzami jest doklejone.*
+*Obraz wygenerowany z kodu aplikacji na przykładowych danych.*
 
 ## Funkcje
 
+- Zasięg, dzień, do którego warto zatankować, ile litrów i za ile, razem z listą powodów
+- Opcjonalny automatyczny zapis tras: dystans, czas, prędkość i gwałtowne hamowania mierzone GPS-em, gdy telefon jest połączony z autem
+- Średnie ceny paliw w Polsce, odświeżane co tydzień
+- Statystyki: dystans, czas jazdy, prędkości, styl jazdy, spalanie kolejnych baków, Twoje ceny na tle średniej
+- Jedno przypomnienie na bak, gdy pora zatankować
 - Średnie spalanie, koszt 100 km i przybliżony koszt każdej podróży
 - Historia podzielona na baki, każdy z własnym spalaniem i dystansem
 - Podróż: jedna liczba albo jedno dotknięcie dla najczęstszych tras
 - Tankowanie: litry, kwota i informacja, czy było do pełna; cena za litr widoczna podczas wpisywania
 - Android Auto: te same wpisy w dwóch lub trzech krótkich krokach
-- Bez konta, bez dostępu do internetu i bez analityki; dane zostają w bazie aplikacji na telefonie (może je objąć kopia zapasowa Androida)
+- Bez konta i bez analityki. Internet służy tylko do pobierania cen paliw; aplikacja niczego nie wysyła. Dziennik zostaje na telefonie (może go objąć kopia zapasowa Androida), a z trasy GPS zapisywane są tylko sumy, nigdy jej przebieg
 
 ## Jak to działa
 
 - Spalanie jest mierzone od pełnego do pełnego baku: litry dolane po pierwszym pełnym tankowaniu dzielone przez podróże wpisane pomiędzy. Pierwszy wynik pojawia się po drugim tankowaniu do pełna.
 - Tankowania nie do pełna wliczają się do bieżącego baku.
-- Aplikacja zna tylko wpisane kilometry, więc pominięta podróż zawyża spalanie.
+- Aplikacja zna tylko kilometry z dziennika, więc pominięta podróż zawyża spalanie, a pominięta od ostatniego tankowania także zasięg.
+- Zasięg to ostatni pełny bak plus dolewki minus paliwo spalone przez późniejsze podróże. Termin tankowania wynika z Twoich zwykłych kilometrów w każdy dzień tygodnia z ostatnich ośmiu tygodni, z zapasem na dni większej jazdy i 15% baku w rezerwie.
+- Ceny zmieniają radę tylko wtedy, gdy coś mówią. W 160 tygodniach danych benzyna i diesel po spadku zwykle taniały dalej, ale zwykły wzrost niczego nie zapowiadał. Zysk jest mały: ok. 3-4 gr na litrze za tydzień czekania.
+- Ceny pochodzą z [Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en) Komisji Europejskiej. [Cotygodniowe zadanie](.github/workflows/prices.yml) zamienia je na mały plik na gałęzi `data`, a aplikacja pobiera ten plik.
 - Android Auto pokazuje aplikację działającą na telefonie, więc oba ekrany korzystają z jednej bazy Room i nie ma czego synchronizować.
 
 ## Technologie
@@ -52,7 +60,8 @@ Prawdziwe auto uruchamia takie aplikacje tylko z zaufanego źródła, na przykł
 
 ## Znane ograniczenia
 
-- Jeszcze nie sprawdzona na fizycznym telefonie, w Desktop Head Unit ani w aucie; na razie działa w testach automatycznych
+- Jeszcze nie sprawdzona na fizycznym telefonie, w Desktop Head Unit ani w aucie; na razie działa w testach automatycznych. Najbardziej dotyczy to automatycznych tras, które zależą od Bluetootha, GPS-u i oszczędzania baterii w telefonie
+- Ceny paliw to średnie krajowe, a nie ceny na konkretnej stacji
 - Dziennik tankowania nie pasuje do żadnej kategorii Android Auto w Google Play; aplikacja deklaruje najbliższą (POI), więc publiczna wersja na auto raczej nie przejdzie weryfikacji
 - Jedno auto i jeden telefon; wpisy można poprawiać i usuwać tylko na telefonie
 

@@ -14,3 +14,4 @@ Pierwsza wersja.
 - Jedno przypomnienie na bak, gdy pora zatankować.
 - Ten sam dziennik na ekranie auta w Android Auto. Prawdziwe auto pokaże aplikację tylko wtedy, gdy pochodzi z Google Play.
 - Aktualizacje z wnętrza aplikacji, zawsze z pełną listą zmian.
+- Animowany ekran startowy z logo NullPointer Studio.

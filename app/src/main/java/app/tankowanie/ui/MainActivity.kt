@@ -17,6 +17,7 @@ class MainActivity : ComponentActivity() {
     private val model: JournalViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        showAppSplash()
         super.onCreate(savedInstanceState)
         // Pod paskiem stanu jest zawsze żółte tło, więc ikony muszą być ciemne.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))

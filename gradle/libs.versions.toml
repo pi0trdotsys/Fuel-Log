@@ -1,4 +1,5 @@
 [versions]
+coreSplashscreen = "1.2.0"
 agp = "9.2.1"
 kotlin = "2.2.20"
 ksp = "2.3.14"
@@ -13,6 +14,7 @@ robolectric = "4.18.1"
 coroutines = "1.10.2"
 
 [libraries]
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }

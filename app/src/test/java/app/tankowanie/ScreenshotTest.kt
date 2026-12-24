@@ -26,6 +26,7 @@ import app.tankowanie.data.Settings
 import app.tankowanie.data.Snapshot
 import app.tankowanie.ui.AppScreen
 import app.tankowanie.ui.JournalTheme
+import app.tankowanie.ui.Tab
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -38,11 +39,18 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Zrzuty do obejrzenia w build/screens, na przykładowych danych. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "pl-w411dp-h891dp-xhdpi")
-class ScreenshotTest {
+class ScreenshotTest : Screenshots("")
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
+class EnglishScreenshotTest : Screenshots("en/")
+
+/** Zrzuty do obejrzenia w build/screens, na przykładowych danych, w obu językach. */
+abstract class Screenshots(private val folder: String) {
     @get:Rule val rule = createComposeRule()
 
     /** Dwa miesiące zwykłej jazdy: dojazdy, weekendy i cztery tankowania. */
@@ -72,7 +80,7 @@ class ScreenshotTest {
     )
 
     private fun save(name: String, bitmap: Bitmap) =
-        File("build/screens/$name.png").apply { parentFile!!.mkdirs() }
+        File("build/screens/$folder$name.png").apply { parentFile!!.mkdirs() }
             .outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
     private fun app(dark: Boolean = false, entries: List<Entry> = sample) = rule.setContent {
@@ -91,40 +99,40 @@ class ScreenshotTest {
 
     @Test @Config(fontScale = 1.6f) fun bigFont() { app(); shot("telefon-duza-czcionka") }
 
-    @Test @Config(qualifiers = "pl-w411dp-h2300dp-xhdpi") fun stats() {
+    @Test @Config(qualifiers = "+h2300dp") fun stats() {
         app()
-        rule.onNodeWithText("Statystyki").performClick()
+        rule.onNodeWithText(Tab.STATS.label).performClick()
         shot("statystyki")
     }
 
     @Test fun settings() {
         app()
-        rule.onNodeWithText("Ustawienia").performClick()
+        rule.onNodeWithText(Tab.SETTINGS.label).performClick()
         shot("ustawienia")
     }
 
     @Test fun reasons() {
         app()
-        rule.onNodeWithText("Skąd ta prognoza").performClick()
+        rule.onNodeWithText(tr("Skąd ta prognoza", "Why this forecast")).performClick()
         shot("prognoza")
     }
 
-    @Test @Config(qualifiers = "pl-w411dp-h2300dp-xhdpi") fun statsDark() {
+    @Test @Config(qualifiers = "+h2300dp") fun statsDark() {
         app(dark = true)
-        rule.onNodeWithText("Statystyki").performClick()
+        rule.onNodeWithText(Tab.STATS.label).performClick()
         shot("statystyki-ciemne")
     }
 
     @Test fun trip() {
         app()
-        rule.onNodeWithText("Podróż").performClick()
+        rule.onNodeWithText(tr("Podróż", "Trip")).performClick()
         rule.onNode(hasSetTextAction()).performTextInput("23,4")
         shot("formularz-podroz", dialog = true)
     }
 
     @Test fun refuel() {
         app()
-        rule.onNodeWithText("Tankowanie").performClick()
+        rule.onNodeWithText(tr("Tankowanie", "Refuel")).performClick()
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("42,30")
         rule.onAllNodes(hasSetTextAction())[1].performTextInput("271,14")
         shot("formularz-tankowanie", dialog = true)
@@ -138,7 +146,7 @@ class ScreenshotTest {
     }
 
     /** Prawdziwa treść szablonu, ale wygląd tylko przybliżony: w aucie rysuje go Android Auto. */
-    @Test @Config(qualifiers = "pl-w800dp-h480dp-land-xhdpi") fun car() {
+    @Test @Config(qualifiers = "+w800dp-h480dp-land") fun car() {
         val dao = object : EntryDao {
             override fun all() = flowOf(sample)
             override suspend fun save(entry: Entry) = 0L
@@ -150,7 +158,7 @@ class ScreenshotTest {
         val rows = (home.onGetTemplate() as ListTemplate).singleList!!.items.map { it as CarRow }
         rule.setContent {
             Column(Modifier.fillMaxSize().background(Color(0xFF101214)).padding(horizontal = 32.dp, vertical = 16.dp)) {
-                Text("Tankowanie", color = Color.White, fontSize = 24.sp, modifier = Modifier.padding(bottom = 8.dp))
+                Text(tr("Tankowanie", "Fuel Log"), color = Color.White, fontSize = 24.sp, modifier = Modifier.padding(bottom = 8.dp))
                 rows.forEach { row ->
                     Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {

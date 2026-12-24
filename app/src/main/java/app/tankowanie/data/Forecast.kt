@@ -1,5 +1,7 @@
 package app.tankowanie.data
 
+import app.tankowanie.AppLanguage
+import app.tankowanie.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -48,10 +50,10 @@ data class Forecast(
 
         /** Czego brakuje, żeby cokolwiek policzyć; null, gdy prognoza jest możliwa. */
         fun missing(stats: Stats, settings: Settings): String? = when {
-            settings.tankLitres == null -> "Podaj pojemność baku w ustawieniach, a policzę zasięg."
-            stats.tanks.none { it.closed } -> "Zatankuj do pełna i dodaj wpis. Od tego momentu liczę zasięg."
+            settings.tankLitres == null -> tr("Podaj pojemność baku w ustawieniach, a policzę zasięg.", "Enter the tank size in the settings and I will work out the range.")
+            stats.tanks.none { it.closed } -> tr("Zatankuj do pełna i dodaj wpis. Od tego momentu liczę zasięg.", "Fill the tank up and add an entry. I count the range from that moment.")
             consumption(stats, settings) == null ->
-                "Zasięg policzę po następnym tankowaniu do pełna albo gdy podasz typowe spalanie w ustawieniach."
+                tr("Zasięg policzę po następnym tankowaniu do pełna albo gdy podasz typowe spalanie w ustawieniach.", "I will know the range after the next full refuel, or once you enter your typical consumption in the settings.")
             else -> null
         }
 
@@ -83,15 +85,15 @@ data class Forecast(
             val rangeKm = (litres / consumption * 100).roundToInt()
 
             val reasons = mutableListOf(
-                "W baku jest ok. ${litres.roundToInt()} z ${tank.roundToInt()} l przy spalaniu ${formatConsumption(consumption)}.",
+                tr("W baku jest ok. ${litres.roundToInt()} z ${tank.roundToInt()} l przy spalaniu ${formatConsumption(consumption)}.", "The tank holds about ${litres.roundToInt()} of ${tank.roundToInt()} l at ${formatConsumption(consumption)}."),
             )
             val habit = Habit.of(entries, today)
             if (habit == null) {
-                reasons += "Termin podam po tygodniu wpisywania podróży, gdy poznam Twój rytm jazdy."
+                reasons += tr("Termin podam po tygodniu wpisywania podróży, gdy poznam Twój rytm jazdy.", "I will name the day after a week of trips, once I know how you usually drive.")
                 val advice = if (litres > reserve) null else advise(today, tank - litres, true, entries, settings, prices)
                 return Forecast(litres, rangeKm, null, advice, reasons)
             }
-            reasons += "Jeździsz średnio ${habit.mean.roundToInt()} km dziennie, najwięcej ${habit.busiest()}."
+            reasons += tr("Jeździsz średnio ${habit.mean.roundToInt()} km dziennie, najwięcej ${habit.busiest()}.", "You drive ${habit.mean.roundToInt()} km a day on average, the most ${habit.busiest()}.")
 
             // Ile dni do rezerwy: typowo oraz ostrożnie, gdyby jazdy było więcej.
             val kmToReserve = (litres - reserve) / consumption * 100
@@ -111,10 +113,10 @@ data class Forecast(
                 }
             }
             if (careful == null) {
-                reasons += "Przy takiej jeździe paliwa starczy na ponad dwa miesiące."
+                reasons += tr("Przy takiej jeździe paliwa starczy na ponad dwa miesiące.", "At this rate the fuel will last over two months.")
                 return Forecast(litres, rangeKm, null, null, reasons)
             }
-            likely?.let { reasons += "Rezerwa zacznie się ok. ${formatDay(it)}, a przy większej jeździe już ${formatDay(careful)}." }
+            likely?.let { reasons += tr("Rezerwa zacznie się ok. ${formatDay(it)}, a przy większej jeździe już ${formatDay(careful)}.", "The reserve starts around ${formatDay(it)}, or as early as ${formatDay(careful)} if you drive more.") }
 
             val latest = maxOf(today, careful.minusDays(1))
             val space = tank - litres
@@ -126,11 +128,11 @@ data class Forecast(
                     // Ceny spadają: dolej na 10 dni, jeśli na reszcie baku coś się oszczędzi.
                     val needed = (10 * habit.mean * 1.3 / 100 * consumption + reserve - litres).coerceAtLeast(10.0)
                     val partial = needed < space * 0.6 && (space - needed) * -expected >= WORTH_ZLOTY
-                    if (partial) reasons += "Dolej tylko na ok. 10 dni, resztę kupisz taniej."
+                    if (partial) reasons += tr("Dolej tylko na ok. 10 dni, resztę kupisz taniej.", "Add only enough for about 10 days and buy the rest cheaper.")
                     advise(today, if (partial) needed else space, !partial, entries, settings, prices)
                 }
                 expected > 0 && space >= tank / 3 && space * expected >= WORTH_ZLOTY -> {
-                    reasons += "Tankując teraz, unikniesz podwyżki: ok. ${"%.0f".format(Locale.ROOT, space * expected)} zł na baku."
+                    reasons += tr("Tankując teraz, unikniesz podwyżki: ok. ${"%.0f".format(Locale.ROOT, space * expected)} zł na baku.", "Refuelling now beats the price rise: about ${"%.0f".format(Locale.ROOT, space * expected)} zł per tank.")
                     advise(today, space, true, entries, settings, prices)
                 }
                 else -> {
@@ -171,17 +173,19 @@ data class Forecast(
         }
 
         private fun describePrice(last: Double, expected: Double, fuel: Fuel, prices: Prices): String {
-            val now = "${fuel.label} kosztuje średnio ${"%.2f".format(Locale.forLanguageTag("pl-PL"), prices.latest(fuel))} zł/l"
+            val now = "%.2f".format(AppLanguage.locale, prices.latest(fuel)).let { price ->
+                tr("${fuel.label} kosztuje średnio $price zł/l", "${fuel.label} costs $price zł/l on average")
+            }
             val change = (abs(last) * 100).roundToInt()
             val direction = when {
-                change == 0 -> "bez zmian w ostatnim tygodniu"
-                last < 0 -> "o $change gr mniej niż tydzień temu"
-                else -> "o $change gr więcej niż tydzień temu"
+                change == 0 -> tr("bez zmian w ostatnim tygodniu", "unchanged over the last week")
+                last < 0 -> tr("o $change gr mniej niż tydzień temu", "$change gr less than a week ago")
+                else -> tr("o $change gr więcej niż tydzień temu", "$change gr more than a week ago")
             }
             val next = when {
-                expected < 0 -> "Spadki zwykle trwają dalej, więc nie ma pośpiechu."
-                expected > 0 -> "Po takim wzroście zwykle drożeje dalej."
-                else -> "Dalszy kierunek jest nieprzewidywalny, więc cena nie wpływa na termin."
+                expected < 0 -> tr("Spadki zwykle trwają dalej, więc nie ma pośpiechu.", "Falls usually go on, so there is no hurry.")
+                expected > 0 -> tr("Po takim wzroście zwykle drożeje dalej.", "After a rise like this the price usually keeps going up.")
+                else -> tr("Dalszy kierunek jest nieprzewidywalny, więc cena nie wpływa na termin.", "Where it goes next is anyone's guess, so the price does not affect the date.")
             }
             return "$now, $direction. $next"
         }
@@ -192,9 +196,13 @@ data class Forecast(
 class Habit private constructor(private val byWeekday: DoubleArray, val mean: Double, val deviation: Double) {
     fun on(day: LocalDate): Double = byWeekday[day.dayOfWeek.value - 1]
 
-    fun busiest(): String = listOf(
-        "w poniedziałki", "we wtorki", "w środy", "w czwartki", "w piątki", "w soboty", "w niedziele",
-    )[byWeekday.indices.maxBy { byWeekday[it] }]
+    fun busiest(): String {
+        val day = byWeekday.indices.maxBy { byWeekday[it] }
+        return tr(
+            listOf("w poniedziałki", "we wtorki", "w środy", "w czwartki", "w piątki", "w soboty", "w niedziele")[day],
+            "on " + ENGLISH_DAYS[day] + "s",
+        )
+    }
 
     companion object {
         fun of(entries: List<Entry>, today: LocalDate): Habit? {
@@ -225,17 +233,23 @@ class Habit private constructor(private val byWeekday: DoubleArray, val mean: Do
     }
 }
 
-private val dayFormat = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("pl-PL"))
-fun formatDay(day: LocalDate): String = day.format(dayFormat)
+private val ENGLISH_DAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
-/** Np. "Zatankuj dziś", "Zatankuj do czwartku, 31 gru". */
+fun formatDay(day: LocalDate): String = day.format(DateTimeFormatter.ofPattern("d MMM", AppLanguage.locale))
+
+/** Np. tr("Zatankuj dziś", "Refuel today"), "Zatankuj do czwartku, 31 gru". */
 fun Advice.title(today: LocalDate = LocalDate.now()): String = when (ChronoUnit.DAYS.between(today, by)) {
-    0L -> "Zatankuj dziś"
-    1L -> "Zatankuj do jutra"
-    else -> "Zatankuj do ${listOf("poniedziałku", "wtorku", "środy", "czwartku", "piątku", "soboty", "niedzieli")[by.dayOfWeek.value - 1]}, ${formatDay(by)}"
+    0L -> tr("Zatankuj dziś", "Refuel today")
+    1L -> tr("Zatankuj do jutra", "Refuel by tomorrow")
+    else -> (by.dayOfWeek.value - 1).let { day ->
+        tr(
+            "Zatankuj do ${listOf("poniedziałku", "wtorku", "środy", "czwartku", "piątku", "soboty", "niedzieli")[day]}, ${formatDay(by)}",
+            "Refuel by ${ENGLISH_DAYS[day]}, ${formatDay(by)}",
+        )
+    }
 }
 
 fun Advice.amount(): String {
-    val cost = costGrosze?.let { ", ok. ${(it / 100.0).roundToInt()} zł" }.orEmpty()
-    return if (full) "Do pełna: ok. $litres l$cost" else "Tylko ok. $litres l$cost"
+    val cost = costGrosze?.let { tr(", ok. ${(it / 100.0).roundToInt()} zł", ", about ${(it / 100.0).roundToInt()} zł") }.orEmpty()
+    return if (full) tr("Do pełna: ok. $litres l$cost", "Fill up: about $litres l$cost") else tr("Tylko ok. $litres l$cost", "Only about $litres l$cost")
 }

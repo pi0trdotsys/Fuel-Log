@@ -18,11 +18,11 @@
 
 Fuel Log is an Android app for one car. You enter refuels, that is litres and the amount you paid. Trips are recorded by the app while the phone is connected to the car, or you add them by hand. The same journal is on the phone and on the car screen in Android Auto.
 
-The interface is in Polish, and on the phone the app is called **Tankowanie** (Refuelling).
+The app is in English and Polish. On a phone set to Polish it is called **Tankowanie** (Refuelling).
 
 ## Screenshots
 
-![Four phone screens: range and refuel advice with the reasons, statistics, settings, and the journal in dark mode](docs/screens/phone.png)
+![Four phone screens: range and refuel advice with the reasons, statistics, settings, and the journal in dark mode](docs/screens/phone.en.png)
 
 *Rendered from the app code with sample data, not photographed on a phone.*
 
@@ -37,6 +37,7 @@ The interface is in Polish, and on the phone the app is called **Tankowanie** (R
 - **History split into tanks.** Each tank shows its own consumption and distance, and every entry can be edited or deleted.
 - **One reminder per tank.** A notification when it is time to refuel, not the same one every day.
 - **Android Auto.** The same entries on the car screen in two or three short steps.
+- **English and Polish.** The app follows the language of the phone, or the one you choose in the settings.
 - **Updates from inside the app.** Always with the full list of changes, including those of skipped versions.
 
 ## Getting started
@@ -46,15 +47,15 @@ The interface is in Polish, and on the phone the app is called **Tankowanie** (R
 You need a phone with Android 10 or newer.
 
 1. Download the APK from the [Releases page](https://github.com/pi0trdotsys/Fuel-Log/releases) and open it on the phone; the first time, Android asks you to allow installing it. If the page is empty, the first version is not out yet: [build the app yourself](#build-from-source).
-2. In **Ustawienia** (Settings) choose the fuel and enter the size of the tank.
+2. In **Settings** choose the fuel and enter the size of the tank.
 3. Refuel to a full tank and add the entry. From that moment the app counts the range. It measures the consumption at the second full refuel; until then it uses the typical value from the settings.
-4. For automatic trips tap **Wybierz auto** (Choose the car) in the settings and allow location all the time. On a Xiaomi phone also turn on autostart for the app.
+4. For automatic trips tap **Choose the car** in the settings and allow location all the time. On a Xiaomi phone also turn on autostart for the app.
 
 A real car only runs apps like this one when they come from a trusted source, for example a Google Play [internal testing track](https://developer.android.com/training/cars/testing). An APK copied to the phone is not enough for the car screen; the phone part works without it.
 
 ### Update
 
-When you open the app, at most every 6 hours, it looks for a new version and shows what has changed since the one you have. Tap **Zaktualizuj** (Update) and, if Android asks, confirm; the journal stays. You can also check by hand in the settings. While a trip is being recorded, the app does not offer updates.
+When you open the app, at most every 6 hours, it looks for a new version and shows what has changed since the one you have. Tap **Update** and, if Android asks, confirm; the journal stays. You can also check by hand in the settings. While a trip is being recorded, the app does not offer updates.
 
 ### Build from source
 

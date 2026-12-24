@@ -12,6 +12,7 @@ import app.tankowanie.data.Entry
 import app.tankowanie.data.amount
 import app.tankowanie.data.formatKm
 import app.tankowanie.data.title
+import app.tankowanie.tr
 import app.tankowanie.ui.MainActivity
 
 object Notifications {
@@ -24,8 +25,8 @@ object Notifications {
     fun createChannels(context: Context) = context.getSystemService(NotificationManager::class.java)
         .createNotificationChannels(
             listOf(
-                NotificationChannel(TRIP_CHANNEL, "Zapis trasy", NotificationManager.IMPORTANCE_LOW),
-                NotificationChannel(ADVICE_CHANNEL, "Pora zatankować", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(TRIP_CHANNEL, tr("Zapis trasy", "Trip recording"), NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(ADVICE_CHANNEL, tr("Pora zatankować", "Time to refuel"), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
 
@@ -49,10 +50,10 @@ object Notifications {
     }
 
     fun tripSaved(context: Context, trip: Entry) = show(
-        context, SAVED_ID, TRIP_CHANNEL, "Zapisana trasa: ${formatKm(trip.tenthsKm)}", "Dotknij, żeby zobaczyć dziennik.",
+        context, SAVED_ID, TRIP_CHANNEL, tr("Zapisana trasa: ${formatKm(trip.tenthsKm)}", "Trip saved: ${formatKm(trip.tenthsKm)}"), tr("Dotknij, żeby zobaczyć dziennik.", "Tap to see the journal."),
     )
 
     fun refuel(context: Context, advice: Advice, rangeKm: Int) = show(
-        context, ADVICE_ID, ADVICE_CHANNEL, advice.title(), "Zasięg ok. $rangeKm km. ${advice.amount()}.",
+        context, ADVICE_ID, ADVICE_CHANNEL, advice.title(), tr("Zasięg ok. $rangeKm km. ${advice.amount()}.", "Range about $rangeKm km. ${advice.amount()}."),
     )
 }

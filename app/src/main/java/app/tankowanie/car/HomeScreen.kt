@@ -24,6 +24,7 @@ import app.tankowanie.data.parseKm
 import app.tankowanie.data.parseLitres
 import app.tankowanie.data.parseMoney
 import app.tankowanie.data.title
+import app.tankowanie.tr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -50,7 +51,7 @@ class HomeScreen(
 
     override fun onGetTemplate(): Template {
         val header = Header.Builder()
-            .setTitle("Tankowanie")
+            .setTitle(tr("Tankowanie", "Fuel Log"))
             .setStartHeaderAction(Action.APP_ICON)
             .build()
         val template = ListTemplate.Builder().setHeader(header)
@@ -59,14 +60,14 @@ class HomeScreen(
         val advice = forecast?.advice
 
         val list = ItemList.Builder()
-            .addItem(link("Dodaj tankowanie", "Wpisz litry i kwotę", ::addRefuel))
-            .addItem(link("Dodaj podróż", "Wpisz kilometry", ::addTrip))
-            .addItem(info("Zasięg", forecast?.let { "Ok. ${it.rangeKm} km" } ?: "Jeszcze nieznany"))
-            .addItem(info("Następne tankowanie", advice?.let { "${it.title()}. ${it.amount()}" }
-                ?: if (forecast == null) "Uzupełnij ustawienia na telefonie" else "Jeszcze nie trzeba"))
-            .addItem(info("Średnie spalanie", snapshot.stats.averageConsumption?.let(::formatConsumption)
-                ?: "Po dwóch tankowaniach do pełna"))
-            .addItem(info("Ostatni wpis", snapshot.entries.firstOrNull()?.let(::describe) ?: "Brak"))
+            .addItem(link(tr("Dodaj tankowanie", "Add a refuel"), tr("Wpisz litry i kwotę", "Enter litres and amount"), ::addRefuel))
+            .addItem(link(tr("Dodaj podróż", "Add a trip"), tr("Wpisz kilometry", "Enter kilometres"), ::addTrip))
+            .addItem(info(tr("Zasięg", "Range"), forecast?.let { tr("Ok. ${it.rangeKm} km", "About ${it.rangeKm} km") } ?: tr("Jeszcze nieznany", "Not known yet")))
+            .addItem(info(tr("Następne tankowanie", "Next refuel"), advice?.let { "${it.title()}. ${it.amount()}" }
+                ?: if (forecast == null) tr("Uzupełnij ustawienia na telefonie", "Fill in the settings on the phone") else tr("Jeszcze nie trzeba", "Not needed yet")))
+            .addItem(info(tr("Średnie spalanie", "Average consumption"), snapshot.stats.averageConsumption?.let(::formatConsumption)
+                ?: tr("Po dwóch tankowaniach do pełna", "After two full refuels")))
+            .addItem(info(tr("Ostatni wpis", "Last entry"), snapshot.entries.firstOrNull()?.let(::describe) ?: tr("Brak", "None")))
             .build()
         return template.setSingleList(list).build()
     }
@@ -79,38 +80,38 @@ class HomeScreen(
         Row.Builder().setTitle(title).addText(text).build()
 
     private fun describe(e: Entry) = when (e.kind) {
-        Kind.TRIP -> "Podróż ${formatKm(e.tenthsKm)}"
-        Kind.REFUEL -> "Tankowanie ${formatLitres(e.centilitres)}, ${formatMoney(e.grosze)}"
+        Kind.TRIP -> tr("Podróż ${formatKm(e.tenthsKm)}", "Trip ${formatKm(e.tenthsKm)}")
+        Kind.REFUEL -> tr("Tankowanie ${formatLitres(e.centilitres)}, ${formatMoney(e.grosze)}", "Refuel ${formatLitres(e.centilitres)}, ${formatMoney(e.grosze)}")
     }
 
     private fun addTrip() {
         val frequent = frequentTrips(snapshot?.entries.orEmpty(), limit = 3)
-        screenManager.push(NumberScreen(carContext, "Ile kilometrów?") { text ->
+        screenManager.push(NumberScreen(carContext, tr("Ile kilometrów?", "How many kilometres?")) { text ->
             if (text.isBlank()) {
-                frequent.map { Choice(formatKm(it), "Częsta podróż") { save(Entry.trip(it)) } }
+                frequent.map { Choice(formatKm(it), tr("Częsta podróż", "Frequent trip")) { save(Entry.trip(it)) } }
             } else {
                 listOfNotNull(parseKm(text)?.let {
-                    Choice("Zapisz ${formatKm(it)}") { save(Entry.trip(it)) }
+                    Choice(tr("Zapisz ${formatKm(it)}", "Save ${formatKm(it)}")) { save(Entry.trip(it)) }
                 })
             }
         })
     }
 
     private fun addRefuel() {
-        screenManager.push(NumberScreen(carContext, "Ile litrów?") { text ->
+        screenManager.push(NumberScreen(carContext, tr("Ile litrów?", "How many litres?")) { text ->
             listOfNotNull(parseLitres(text)?.let {
-                Choice("Dalej: ${formatLitres(it)}") { askForAmount(it) }
+                Choice(tr("Dalej: ${formatLitres(it)}", "Next: ${formatLitres(it)}")) { askForAmount(it) }
             })
         })
     }
 
     private fun askForAmount(centilitres: Int) {
-        screenManager.push(NumberScreen(carContext, "Ile złotych?") { text ->
+        screenManager.push(NumberScreen(carContext, tr("Ile złotych?", "How many złoty?")) { text ->
             val grosze = parseMoney(text) ?: return@NumberScreen emptyList()
-            val summary = "${formatLitres(centilitres)} za ${formatMoney(grosze)}"
+            val summary = tr("${formatLitres(centilitres)} za ${formatMoney(grosze)}", "${formatLitres(centilitres)} for ${formatMoney(grosze)}")
             listOf(
-                Choice("Zapisz: do pełna", summary) { save(Entry.refuel(centilitres, grosze, true)) },
-                Choice("Zapisz: nie do pełna", summary) { save(Entry.refuel(centilitres, grosze, false)) },
+                Choice(tr("Zapisz: do pełna", "Save: full tank"), summary) { save(Entry.refuel(centilitres, grosze, true)) },
+                Choice(tr("Zapisz: nie do pełna", "Save: not full"), summary) { save(Entry.refuel(centilitres, grosze, false)) },
             )
         })
     }
@@ -121,7 +122,7 @@ class HomeScreen(
         lifecycleScope.launch {
             try {
                 dao.save(entry)
-                CarToast.makeText(carContext, "Zapisano", CarToast.LENGTH_SHORT).show()
+                CarToast.makeText(carContext, tr("Zapisano", "Saved"), CarToast.LENGTH_SHORT).show()
                 screenManager.popToRoot()
             } finally {
                 saving = false

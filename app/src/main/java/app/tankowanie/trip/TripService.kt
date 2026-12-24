@@ -22,6 +22,7 @@ import app.tankowanie.background.Notifications
 import app.tankowanie.data.EntryDao
 import app.tankowanie.data.Journal
 import app.tankowanie.data.formatKm
+import app.tankowanie.tr
 import app.tankowanie.update.holdUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,7 @@ class TripService : Service(), LocationListener {
                 if (meter != null) return START_NOT_STICKY
                 try {
                     ServiceCompat.startForeground(
-                        this, Notifications.TRIP_ID, notification("Czekam na GPS"),
+                        this, Notifications.TRIP_ID, notification(tr("Czekam na GPS", "Waiting for GPS")),
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
                     )
                     val now = System.currentTimeMillis()
@@ -103,7 +104,7 @@ class TripService : Service(), LocationListener {
             savedAtMs = now
             save(last = false)
             getSystemService(android.app.NotificationManager::class.java)
-                .notify(Notifications.TRIP_ID, notification("Do tej pory ${formatKm((meter.metres / 100).toInt())}"))
+                .notify(Notifications.TRIP_ID, notification(tr("Do tej pory ${formatKm((meter.metres / 100).toInt())}", "So far ${formatKm((meter.metres / 100).toInt())}")))
         }
         if (now - meter.lastMovementMs > IDLE_MS) stopSelf()
     }
@@ -146,12 +147,12 @@ class TripService : Service(), LocationListener {
         )
         return NotificationCompat.Builder(this, Notifications.TRIP_CHANNEL)
             .setSmallIcon(R.drawable.ic_gauge_small)
-            .setContentTitle("Zapisuję trasę")
+            .setContentTitle(tr("Zapisuję trasę", "Recording a trip"))
             .setContentText(text)
             .setContentIntent(Notifications.openApp(this))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, "Zakończ", stop)
+            .addAction(0, tr("Zakończ", "Finish"), stop)
             .build()
     }
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="192" height="192">
+  <!-- The launcher icon from ic_launcher.xml as SVG, for the README -->
+  <clipPath id="mask"><rect x="18" y="18" width="72" height="72" rx="16"/></clipPath>
+  <g clip-path="url(#mask)">
+    <path d="M0,0h108v108h-108z" fill="#FFCB05"/>
+    <path d="M30,66 A24,24 0 0 1 78,66" fill="none" stroke="#16181A" stroke-width="7"/>
+    <path d="M54,66 L67,49" fill="none" stroke="#16181A" stroke-width="5"/>
+    <path d="M54,60 a6,6 0 1 0 0.01,0 Z" fill="#16181A"/>
+  </g>
+</svg>

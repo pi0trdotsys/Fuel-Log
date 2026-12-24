@@ -1,5 +1,8 @@
 <resources>
     <style name="Theme.Tankowanie" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
+        <!-- Po ekranie startowym Android 12 bierze stąd kolor ikon obu pasków. Pod górnym zawsze jest żółte tło. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
     </style>
 </resources>

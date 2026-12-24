@@ -100,6 +100,7 @@ fun SettingsScreen(snapshot: Snapshot, padding: PaddingValues, onChange: ((Setti
         }
 
         UpdateSettings()
+        StudioBadge()
     }
 }
 

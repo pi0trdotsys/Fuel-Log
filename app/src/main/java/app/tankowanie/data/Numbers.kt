@@ -1,10 +1,9 @@
 package app.tankowanie.data
 
+import app.tankowanie.AppLanguage
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.util.Locale
 
-private val PL = Locale.forLanguageTag("pl-PL")
 private val MAX_INPUT = BigDecimal(100_000)
 
 /** Czyta dodatnią liczbę z kropką lub przecinkiem; null, gdy to nie jest poprawna wartość. */
@@ -22,15 +21,15 @@ fun parseMoney(text: String): Int? = parse(text, 2)
 
 /** Bez zbędnego ",0": 23 km, ale 23,4 km. */
 fun plainKm(tenthsKm: Int): String =
-    if (tenthsKm % 10 == 0) "${tenthsKm / 10}" else "%.1f".format(PL, tenthsKm / 10.0)
+    if (tenthsKm % 10 == 0) "${tenthsKm / 10}" else "%.1f".format(AppLanguage.locale, tenthsKm / 10.0)
 
-fun plainHundredths(value: Int): String = "%.2f".format(PL, value / 100.0)
+fun plainHundredths(value: Int): String = "%.2f".format(AppLanguage.locale, value / 100.0)
 
 fun formatKm(tenthsKm: Int) = "${plainKm(tenthsKm)} km"
 fun formatLitres(centilitres: Int) = "${plainHundredths(centilitres)} l"
 fun formatMoney(grosze: Int) = "${plainHundredths(grosze)} zł"
-fun plainConsumption(value: Double): String = "%.1f".format(PL, value)
+fun plainConsumption(value: Double): String = "%.1f".format(AppLanguage.locale, value)
 fun formatConsumption(value: Double) = "${plainConsumption(value)} l/100 km"
 
 /** Cena litra, np. do sprawdzenia, czy litry i kwota nie są zamienione. */
-fun formatPricePerLitre(centilitres: Int, grosze: Int) = "%.2f zł/l".format(PL, grosze.toDouble() / centilitres)
+fun formatPricePerLitre(centilitres: Int, grosze: Int) = "%.2f zł/l".format(AppLanguage.locale, grosze.toDouble() / centilitres)

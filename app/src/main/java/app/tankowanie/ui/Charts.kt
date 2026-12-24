@@ -29,9 +29,10 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tankowanie.AppLanguage
+import app.tankowanie.tr
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -87,10 +88,14 @@ fun PriceChart(average: List<Point>, own: List<Point>, today: LocalDate) {
     val step = listOf(0.1, 0.2, 0.5, 1.0, 2.0).first { (all.max() - all.min()) / it <= 4 || it == 2.0 }
     val low = floor(all.min() / step) * step
     val high = maxOf(ceil(all.max() / step) * step, low + step)
-    val format = { v: Double -> "%.2f".format(Locale.forLanguageTag("pl-PL"), v) }
+    val format = { v: Double -> "%.2f".format(AppLanguage.locale, v) }
 
-    val summary = "Średnia cena w Polsce od ${formatShort(from)}: teraz ${format(average.last().value)} zł za litr, " +
-        "najniżej ${format(average.minOf { it.value })}, najwyżej ${format(average.maxOf { it.value })}."
+    val summary = tr(
+        "Średnia cena w Polsce od ${formatShort(from)}: teraz ${format(average.last().value)} zł za litr, " +
+            "najniżej ${format(average.minOf { it.value })}, najwyżej ${format(average.maxOf { it.value })}.",
+        "Average price in Poland since ${formatShort(from)}: now ${format(average.last().value)} zł per litre, " +
+            "lowest ${format(average.minOf { it.value })}, highest ${format(average.maxOf { it.value })}.",
+    )
     Canvas(Modifier.fillMaxWidth().height(200.dp).semantics { contentDescription = summary }) {
         val left = measurer.measure(format(high), style).size.width + 10.dp.toPx()
         val right = size.width - 8.dp.toPx()
@@ -121,10 +126,10 @@ fun PriceChart(average: List<Point>, own: List<Point>, today: LocalDate) {
         Canvas(Modifier.size(20.dp, 12.dp)) {
             drawLine(colors.onSurface, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx())
         }
-        Text("Średnia w Polsce", fontSize = 14.sp, color = colors.onSurfaceVariant)
+        Text(tr("Średnia w Polsce", "Average in Poland"), fontSize = 14.sp, color = colors.onSurfaceVariant)
         if (own.isNotEmpty()) {
             Canvas(Modifier.padding(start = 12.dp).size(12.dp)) { dot(center) }
-            Text("Twoje tankowania", fontSize = 14.sp, color = colors.onSurfaceVariant)
+            Text(tr("Twoje tankowania", "Your refuels"), fontSize = 14.sp, color = colors.onSurfaceVariant)
         }
     }
 }

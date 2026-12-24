@@ -34,6 +34,7 @@ import app.tankowanie.data.formatLitres
 import app.tankowanie.data.formatMoney
 import app.tankowanie.data.formatPricePerLitre
 import app.tankowanie.data.plainConsumption
+import app.tankowanie.tr
 
 @Composable
 fun JournalList(snapshot: Snapshot, padding: PaddingValues, onOpen: (Entry) -> Unit) {
@@ -58,8 +59,8 @@ private fun Reasons(reasons: List<String>) {
             Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 48.dp).padding(horizontal = Edge),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Skąd ta prognoza", Modifier.weight(1f), fontSize = 16.sp)
-            Text(if (open) "Ukryj" else "Pokaż", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
+            Text(tr("Skąd ta prognoza", "Why this forecast"), Modifier.weight(1f), fontSize = 16.sp)
+            Text(if (open) tr("Ukryj", "Hide") else tr("Pokaż", "Show"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
         }
         if (open) Column(Modifier.padding(horizontal = Edge).padding(bottom = 8.dp)) {
             reasons.forEach {
@@ -84,7 +85,7 @@ private fun TankHeader(tank: Tank, first: Boolean) {
                 )
             } else {
                 Text(
-                    if (tank.closed) "Przed pierwszym pomiarem" else "Obecny bak",
+                    if (tank.closed) tr("Przed pierwszym pomiarem", "Before the first measurement") else tr("Obecny bak", "Current tank"),
                     Modifier.alignByBaseline().weight(1f), fontSize = 17.sp,
                 )
             }
@@ -104,7 +105,7 @@ private fun EntryRow(entry: Entry, stats: Stats, onClick: () -> Unit) {
     val dateWidth = with(LocalDensity.current) { 15.sp.toDp() * 4.8f }
     Row(
         Modifier.fillMaxWidth()
-            .clickable(onClickLabel = if (isTrip) "Edytuj podróż" else "Edytuj tankowanie", onClick = onClick)
+            .clickable(onClickLabel = if (isTrip) tr("Edytuj podróż", "Edit trip") else tr("Edytuj tankowanie", "Edit refuel"), onClick = onClick)
             .heightIn(min = 48.dp).padding(horizontal = Edge, vertical = 12.dp),
     ) {
         Text(formatDate(entry.timeMs), Modifier.alignByBaseline().width(dateWidth), color = quiet, fontSize = 15.sp)
@@ -114,13 +115,13 @@ private fun EntryRow(entry: Entry, stats: Stats, onClick: () -> Unit) {
                 if (entry.measured) Text(formatDuration(entry.durationS), color = quiet, style = numbers(16.sp))
             }
             stats.tripCostGrosze(entry.tenthsKm)?.let {
-                Text("ok. ${formatMoney(it)}", Modifier.alignByBaseline(), color = quiet, style = numbers(18.sp))
+                Text(tr("ok. ${formatMoney(it)}", "about ${formatMoney(it)}"), Modifier.alignByBaseline(), color = quiet, style = numbers(18.sp))
             }
         } else {
             Column(Modifier.alignByBaseline().weight(1f)) {
                 Text(formatLitres(entry.centilitres), style = numbers(20.sp, bold = true))
                 Text(
-                    formatPricePerLitre(entry.centilitres, entry.grosze) + if (entry.fullTank) "" else ", nie do pełna",
+                    formatPricePerLitre(entry.centilitres, entry.grosze) + if (entry.fullTank) "" else tr(", nie do pełna", ", not full"),
                     color = quiet, style = numbers(16.sp),
                 )
             }

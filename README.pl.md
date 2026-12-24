@@ -31,6 +31,7 @@ Mała aplikacja na Androida, która mówi, ile jeszcze przejedziesz i kiedy zata
 
 - Spalanie jest mierzone od pełnego do pełnego baku: litry dolane po pierwszym pełnym tankowaniu dzielone przez podróże wpisane pomiędzy. Pierwszy wynik pojawia się po drugim tankowaniu do pełna.
 - Tankowania nie do pełna wliczają się do bieżącego baku.
+- Trasa zmierzona przez aplikację należy do baku, w którym się skończyła, więc tankowanie wpisane tuż po ruszeniu jest liczone przed nią.
 - Aplikacja zna tylko kilometry z dziennika, więc pominięta podróż zawyża spalanie, a pominięta od ostatniego tankowania także zasięg.
 - Zasięg to ostatni pełny bak plus dolewki minus paliwo spalone przez późniejsze podróże. Termin tankowania wynika z Twoich zwykłych kilometrów w każdy dzień tygodnia z ostatnich ośmiu tygodni, z zapasem na dni większej jazdy i 15% baku w rezerwie.
 - Ceny zmieniają radę tylko wtedy, gdy coś mówią. W 160 tygodniach danych benzyna i diesel po spadku zwykle taniały dalej, ale zwykły wzrost niczego nie zapowiadał. Zysk jest mały: ok. 3-4 gr na litrze za tydzień czekania.

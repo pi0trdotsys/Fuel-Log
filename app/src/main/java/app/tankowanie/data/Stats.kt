@@ -43,7 +43,7 @@ data class Stats(
             var current = mutableListOf<Entry>()
             var started = false
 
-            for (e in entries.sortedWith(compareBy({ it.timeMs }, { it.id }))) {
+            for (e in entries.inTankOrder()) {
                 current += e
                 if (e.kind != Kind.REFUEL || !e.fullTank) continue
                 val km = current.sumOf { it.tenthsKm.toLong() }

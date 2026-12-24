@@ -63,6 +63,16 @@ class ForecastTest {
         assertEquals(514, f.rangeKm)
     }
 
+    @Test fun `trasa trwajaca przy wpisywaniu tankowania zmniejsza zasieg`() {
+        // Ruszenie o 20:00, pełny bak wpisany o 20:02, koniec o 21:00 po 100 km, czyli 7 l.
+        val start = at(0, 20)
+        val entries = steady(5) + listOf(
+            Entry.trip(1000, start).copy(id = 98, durationS = 3600, movingS = 3500),
+            Entry.refuel(1400, 8400, true, start + 2 * 60_000).copy(id = 99),
+        )
+        assertEquals(43.0, forecast(entries)!!.litres, 0.01)
+    }
+
     @Test fun `tankowanie nie do pelna dolewa najwyzej do pelna`() {
         val some = steady(5) + Entry.refuel(1000, 6000, false, at(0, 20)).copy(id = 99)
         assertEquals(46.0, forecast(some)!!.litres, 0.01)

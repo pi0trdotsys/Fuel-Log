@@ -31,6 +31,7 @@ A small Android app that tells you how far you can still drive and when to refue
 
 - Consumption is measured from one full tank to the next: litres added after the first full tank, divided by the trips entered in between. The first result appears after the second full refuel.
 - Partial refuels count towards the current tank.
+- A recorded trip belongs to the tank in which it ended, so a refuel entered just after setting off still comes before that trip.
 - The app knows only the kilometres in the journal, so a missing trip makes the consumption look higher, and a trip missing since the last refuel makes the range look longer.
 - Range is the last full tank plus partial refuels minus the fuel burnt by the trips since then. The refuel date comes from your usual kilometres on each weekday over the last eight weeks, with a margin for busier days, and keeps 15% of the tank in reserve.
 - Prices move the advice only when they say something. In 160 weeks of data, petrol and diesel usually kept falling after a fall, but an ordinary rise predicted nothing. The gain is small, about 3-4 grosze per litre for a week of waiting.

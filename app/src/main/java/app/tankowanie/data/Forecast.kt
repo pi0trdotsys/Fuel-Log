@@ -145,7 +145,7 @@ data class Forecast(
         /** Od ostatniego pełnego baku: dolane litry minus to, co spaliły podróże. */
         private fun fuelLeft(entries: List<Entry>, tank: Double, consumption: Double): Double {
             var left = 0.0
-            for (e in entries.sortedWith(compareBy({ it.timeMs }, { it.id }))) {
+            for (e in entries.inTankOrder()) {
                 left = when {
                     e.kind == Kind.TRIP -> max(0.0, left - e.tenthsKm / 1000.0 * consumption)
                     e.fullTank -> tank

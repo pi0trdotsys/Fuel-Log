@@ -28,6 +28,9 @@ data class Entry(
 ) {
     val measured: Boolean get() = durationS > 0
 
+    /** Koniec trasy zmierzonej GPS-em. Ręczny wpis nie zna czasu trwania, więc liczy się chwila wpisania. */
+    val endMs: Long get() = timeMs + durationS * 1000L
+
     companion object {
         fun trip(tenthsKm: Int, timeMs: Long = System.currentTimeMillis()) =
             Entry(kind = Kind.TRIP, timeMs = timeMs, tenthsKm = tenthsKm)
@@ -46,3 +49,9 @@ data class Entry(
         )
     }
 }
+
+/**
+ * Kolejność, w jakiej wpisy zmieniały zawartość baku. O przejeździe decyduje jego koniec: tankowanie
+ * wpisane tuż po ruszeniu ma być przed trasą, która wtedy dopiero się zaczęła.
+ */
+fun List<Entry>.inTankOrder(): List<Entry> = sortedWith(compareBy({ it.endMs }, { it.id }))

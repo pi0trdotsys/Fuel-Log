@@ -54,6 +54,37 @@ class StatsTest {
         assertEquals(Stats.of(j), Stats.of(j.reversed()))
     }
 
+    /** Trasa zmierzona GPS-em: zapisana z godziną startu i czasem trwania. */
+    private fun measured(km: Int, startMin: Int, minutes: Int) =
+        Entry.trip(km * 10, startMin * 60_000L).copy(durationS = minutes * 60, movingS = minutes * 60)
+
+    @Test fun `trasa po tankowaniu wpisanym tuz po ruszeniu nalezy do nowego baku`() {
+        val s = Stats.of(
+            listOf(
+                fuel(50, 300).copy(id = 1, timeMs = 0),
+                measured(400, startMin = 60, minutes = 300).copy(id = 2),
+                // Stacja, ruszenie o 10:00, wpis o 10:02, koniec trasy o 11:00.
+                measured(60, startMin = 600, minutes = 60).copy(id = 3),
+                fuel(28, 170).copy(id = 4, timeMs = 602 * 60_000L),
+            ),
+        )
+        assertEquals(7.0, s.lastConsumption!!, 1e-9)
+        assertEquals(listOf(0, 4000, 600), s.tanks.map { it.tenthsKm })
+        assertEquals(listOf(true, true, false), s.tanks.map { it.closed })
+    }
+
+    @Test fun `trasa zakonczona przed tankowaniem zostaje w starym baku`() {
+        val s = Stats.of(
+            listOf(
+                fuel(50, 300).copy(id = 1, timeMs = 0),
+                measured(400, startMin = 60, minutes = 300).copy(id = 2),
+                fuel(28, 170).copy(id = 3, timeMs = 361 * 60_000L),
+            ),
+        )
+        assertEquals(listOf(0, 4000), s.tanks.map { it.tenthsKm })
+        assertEquals(7.0, s.lastConsumption!!, 1e-9)
+    }
+
     @Test fun `czyta liczby z przecinkiem i odrzuca smieci`() {
         assertEquals(234, parseKm("23,4"))
         assertEquals(12000, parseKm("1 200"))

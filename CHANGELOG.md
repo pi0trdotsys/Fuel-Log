@@ -16,3 +16,4 @@ Pierwsza wersja.
 - Aktualizacje z wnętrza aplikacji, zawsze z pełną listą zmian.
 - Aplikacja po polsku i po angielsku. Język jest taki jak w telefonie, a w ustawieniach możesz wybrać inny.
 - Animowany ekran startowy z logo NullPointer Studio.
+- Aplikacja raz na dobę sama sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.

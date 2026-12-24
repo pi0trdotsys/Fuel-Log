@@ -55,7 +55,7 @@ Prawdziwe auto uruchamia takie aplikacje tylko z zaufanego źródła, na przykł
 
 ### Aktualizacja
 
-Po otwarciu, najwyżej co 6 godzin, aplikacja sprawdza, czy jest nowa wersja, i pokazuje, co się zmieniło od tej, którą masz. Dotknij **Zaktualizuj** i potwierdź, jeśli Android zapyta; dziennik zostaje. Możesz też sprawdzić ręcznie w ustawieniach. W trakcie zapisu trasy aplikacja nie proponuje aktualizacji.
+Po otwarciu, najwyżej co 6 godzin, aplikacja sprawdza, czy jest nowa wersja, i pokazuje, co się zmieniło od tej, którą masz. Raz na dobę sprawdza też w tle, także gdy nikt jej nie otwiera, i wysyła jedno powiadomienie na wersję: z listą zmian i przyciskiem **Zaktualizuj**. Powiadomienia wyłączysz przełącznikiem w sekcji **Aktualizacje**. Dotknij **Zaktualizuj** i potwierdź, jeśli Android zapyta; dziennik zostaje. Możesz też sprawdzić ręcznie w ustawieniach. W trakcie zapisu trasy aplikacja nie proponuje aktualizacji i nie wysyła tego powiadomienia.
 
 ### Budowanie ze źródeł
 
@@ -85,7 +85,7 @@ Plik APK powstaje w `app/build/outputs/apk/github/debug/`. Ekran auta na kompute
 - Bez konta, bez reklam i bez analityki.
 - Dziennik zostaje na telefonie. Może go objąć kopia zapasowa Androida.
 - Z trasy GPS zapisywane są tylko sumy, na przykład dystans, czas i najwyższa prędkość, nigdy jej przebieg.
-- Aplikacja łączy się tylko z GitHubem: mniej więcej raz w tygodniu po plik z cenami paliw, a w wersji z GitHuba także po otwarciu, z pytaniem o nowe wersje. Nie wysyła niczego z dziennika; jak każda strona, GitHub widzi Twój adres IP.
+- Aplikacja łączy się tylko z GitHubem: mniej więcej raz w tygodniu po plik z cenami paliw, a w wersji z GitHuba także po otwarciu i raz na dobę w tle, z pytaniem o nowe wersje. Nie wysyła niczego z dziennika; jak każda strona, GitHub widzi Twój adres IP.
 
 ## Technologie
 

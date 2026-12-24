@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,9 +29,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -49,18 +53,26 @@ fun UpdateHost(texts: UpdateTexts = remember { UpdateTexts.auto() }) {
     val state by updateState()
     var news by remember { mutableStateOf(emptyList<UpdateFeed.Release>()) }
     var open by rememberSaveable { mutableStateOf(false) }
+    var askNotices by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(state.phase) {
+    LaunchedEffect(texts) { UpdateNotice.language(context, texts) }
+    LaunchedEffect(state) {
+        if (AppUpdater.openAsked()) {
+            AppUpdater.openDone()
+            open = true
+        }
         if (state.working()) return@LaunchedEffect
         news = withContext(Dispatchers.Default) { AppUpdater.whatsNew(context) }
         if (news.isEmpty() && AppUpdater.offerDue(context)) open = true
+        if (news.isEmpty() && !open && UpdateNotice.offerDue(context)) askNotices = true
     }
 
     if (news.isNotEmpty()) {
         val done = {
             AppUpdater.whatsNewSeen(context)
             news = emptyList()
-            open = AppUpdater.offerDue(context)
+            open = open || AppUpdater.offerDue(context)
+            askNotices = !open && UpdateNotice.offerDue(context)
         }
         AlertDialog(
             onDismissRequest = done,
@@ -85,6 +97,18 @@ fun UpdateHost(texts: UpdateTexts = remember { UpdateTexts.auto() }) {
             },
             confirmButton = { UpdateButton(state, texts) },
             dismissButton = { TextButton(onClick = hide) { Text(if (state.working()) texts.hide() else texts.later()) } },
+        )
+    } else if (askNotices) {
+        val answer = { yes: Boolean ->
+            askNotices = false
+            UpdateNotice.offerAnswered(context, yes)
+        }
+        AlertDialog(
+            onDismissRequest = { answer(false) },
+            title = { Text(texts.offerTitle()) },
+            text = { Text(texts.offerText()) },
+            confirmButton = { TextButton(onClick = { answer(true) }) { Text(texts.offerYes()) } },
+            dismissButton = { TextButton(onClick = { answer(false) }) { Text(texts.offerNo()) } },
         )
     }
 }
@@ -113,8 +137,26 @@ fun UpdateCard(modifier: Modifier = Modifier, texts: UpdateTexts = remember { Up
             else Button(onClick = { AppUpdater.check(context) }, enabled = !state.working()) { Text(texts.check()) }
             if (history.isNotEmpty()) TextButton(onClick = { past = !past }) { Text(if (past) texts.hide() else texts.history()) }
         }
+        NoticeSwitch(state, texts)
         if (past) Changes(history, texts)
     }
+}
+
+/** Whether the app tells about new versions with a notification. */
+@Composable
+private fun NoticeSwitch(state: AppUpdater.State, texts: UpdateTexts) {
+    val context = LocalContext.current
+    val status = remember(state) { UpdateNotice.status(context) }
+    val on = status == UpdateNotice.Status.ON
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { UpdateNotice.turn(context, it) }.padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(texts.noticeSwitch(), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = on, onCheckedChange = null)
+    }
+    if (status == UpdateNotice.Status.BLOCKED) Text(texts.noticeBlocked(), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

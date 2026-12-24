@@ -55,7 +55,7 @@ A real car only runs apps like this one when they come from a trusted source, fo
 
 ### Update
 
-When you open the app, at most every 6 hours, it looks for a new version and shows what has changed since the one you have. Tap **Update** and, if Android asks, confirm; the journal stays. You can also check by hand in the settings. While a trip is being recorded, the app does not offer updates.
+When you open the app, at most every 6 hours, it looks for a new version and shows what has changed since the one you have. About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of changes and an **Update** button. A switch in the **Updates** section turns the notifications off. Tap **Update** and, if Android asks, confirm; the journal stays. You can also check by hand in the settings. While a trip is being recorded, the app does not offer updates or send this notification.
 
 ### Build from source
 
@@ -85,7 +85,7 @@ The APK is written to `app/build/outputs/apk/github/debug/`. To see the car scre
 - No account, no ads and no analytics.
 - The journal stays on the phone. Android's own backup may include it.
 - Of a GPS trip only the totals are saved, such as distance, time and top speed, never the route.
-- The app connects only to GitHub: about once a week for the file with fuel prices, and, in the version from GitHub, when you open it to ask about new versions. It sends nothing from the journal; like every website, GitHub sees your IP address.
+- The app connects only to GitHub: about once a week for the file with fuel prices, and, in the version from GitHub, when you open it and about once a day in the background, to ask about new versions. It sends nothing from the journal; like every website, GitHub sees your IP address.
 
 ## Tech stack
 

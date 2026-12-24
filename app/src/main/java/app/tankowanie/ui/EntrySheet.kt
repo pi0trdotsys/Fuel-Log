@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tankowanie.AppLanguage
 import app.tankowanie.data.Entry
 import app.tankowanie.data.Kind
 import app.tankowanie.data.Stats
@@ -58,22 +59,22 @@ import app.tankowanie.data.parseLitres
 import app.tankowanie.data.parseMoney
 import app.tankowanie.data.plainHundredths
 import app.tankowanie.data.plainKm
+import app.tankowanie.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-private val olderDateFormat = DateTimeFormatter.ofPattern("d.MM.yy")
-private val dateFormat = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("pl-PL"))
+private val olderDateFormat get() = DateTimeFormatter.ofPattern(tr("d.MM.yy", "d MMM yy"), AppLanguage.locale)
+private val dateFormat get() = DateTimeFormatter.ofPattern("d MMM", AppLanguage.locale)
 
 private fun localDate(timeMs: Long): LocalDate =
     Instant.ofEpochMilli(timeMs).atZone(ZoneId.systemDefault()).toLocalDate()
 
 fun formatDate(timeMs: Long): String = when (val date = localDate(timeMs)) {
-    LocalDate.now() -> "dziś"
-    LocalDate.now().minusDays(1) -> "wczoraj"
+    LocalDate.now() -> tr("dziś", "today")
+    LocalDate.now().minusDays(1) -> tr("wczoraj", "yesterday")
     else -> date.format(if (date.year == LocalDate.now().year) dateFormat else olderDateFormat)
 }
 
@@ -122,8 +123,8 @@ fun EntrySheet(
             val submit = { build()?.let(onSave); Unit }
 
             if (kind == Kind.TRIP) {
-                NumberField("Podróż", "km", km, { km = it }, Modifier.focusRequester(focus), ImeAction.Done, submit)
-                Hint(parseKm(km)?.let(stats::tripCostGrosze)?.let { "ok. ${formatMoney(it)} za paliwo" })
+                NumberField(tr("Podróż", "Trip"), "km", km, { km = it }, Modifier.focusRequester(focus), ImeAction.Done, submit)
+                Hint(parseKm(km)?.let(stats::tripCostGrosze)?.let { tr("ok. ${formatMoney(it)} za paliwo", "about ${formatMoney(it)} of fuel") })
                 if (existing == null && suggestions.isNotEmpty()) {
                     Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         suggestions.forEach { value ->
@@ -139,23 +140,23 @@ fun EntrySheet(
             } else {
                 // Obok siebie, jak na wyświetlaczu dystrybutora.
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    NumberField("Paliwo", "l", litres, { litres = it }, Modifier.focusRequester(focus), ImeAction.Next, weight = Modifier.weight(1f))
-                    NumberField("Zapłacono", "zł", amount, { amount = it }, Modifier, ImeAction.Done, submit, Modifier.weight(1.15f))
+                    NumberField(tr("Paliwo", "Fuel"), "l", litres, { litres = it }, Modifier.focusRequester(focus), ImeAction.Next, weight = Modifier.weight(1f))
+                    NumberField(tr("Zapłacono", "Paid"), "zł", amount, { amount = it }, Modifier, ImeAction.Done, submit, Modifier.weight(1.15f))
                 }
                 val cl = parseLitres(litres)
                 val grosze = parseMoney(amount)
                 Hint(if (cl != null && grosze != null) formatPricePerLitre(cl, grosze) else null)
-                FormRow(Modifier.toggleable(full, role = Role.Switch) { full = it }, "Do pełna") { Switch(full, null) }
+                FormRow(Modifier.toggleable(full, role = Role.Switch) { full = it }, tr("Do pełna", "Full tank")) { Switch(full, null) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
 
-            FormRow(Modifier.clickable { pickingDate = true }, "Data") {
+            FormRow(Modifier.clickable { pickingDate = true }, tr("Data", "Date")) {
                 Text(formatDate(timeMs ?: System.currentTimeMillis()), fontSize = 17.sp, textDecoration = TextDecoration.Underline)
             }
-            BigButton("Zapisz", Modifier.fillMaxWidth().padding(top = 8.dp), enabled = build() != null, onClick = submit)
+            BigButton(tr("Zapisz", "Save"), Modifier.fillMaxWidth().padding(top = 8.dp), enabled = build() != null, onClick = submit)
             if (existing != null) {
                 TextButton({ onDelete(existing) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text("Usuń wpis", color = MaterialTheme.colorScheme.error, fontSize = 16.sp)
+                    Text(tr("Usuń wpis", "Delete entry"), color = MaterialTheme.colorScheme.error, fontSize = 16.sp)
                 }
             }
         }
@@ -244,6 +245,6 @@ private fun DateDialog(timeMs: Long, onDismiss: () -> Unit, onPick: (Long) -> Un
                 onPick(date.atTime(time).atZone(zone).toInstant().toEpochMilli())
             }) { Text("OK") }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Anuluj") } },
+        dismissButton = { TextButton(onDismiss) { Text(tr("Anuluj", "Cancel")) } },
     ) { DatePicker(state) }
 }

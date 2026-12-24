@@ -18,7 +18,7 @@
 
 Fuel Log to aplikacja na Androida dla jednego auta. Tankowania wpisujesz ręcznie: litry i zapłaconą kwotę. Podróże aplikacja zapisuje, gdy telefon jest połączony z autem, albo dodajesz je ręcznie. Ten sam dziennik jest na telefonie i na ekranie auta w Android Auto.
 
-Aplikacja jest po polsku, a na telefonie nazywa się **Tankowanie**.
+Aplikacja jest po polsku i po angielsku. Na polskim telefonie nazywa się **Tankowanie**, na innych Fuel Log.
 
 ## Zrzuty ekranu
 
@@ -37,6 +37,7 @@ Aplikacja jest po polsku, a na telefonie nazywa się **Tankowanie**.
 - **Historia podzielona na baki.** Każdy bak ma własne spalanie i dystans, a każdy wpis można poprawić lub usunąć.
 - **Jedno przypomnienie na bak.** Powiadomienie, gdy pora zatankować, a nie codziennie to samo.
 - **Android Auto.** Te same wpisy na ekranie auta w dwóch lub trzech krótkich krokach.
+- **Po polsku i po angielsku.** Aplikacja mówi językiem telefonu albo tym, który wybierzesz w ustawieniach.
 - **Aktualizacje z wnętrza aplikacji.** Zawsze z pełną listą zmian, także z pominiętych wersji.
 
 ## Jak zacząć

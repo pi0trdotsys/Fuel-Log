@@ -7,6 +7,7 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.Row
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Template
+import app.tankowanie.tr
 
 class Choice(val title: String, val text: String? = null, val onClick: () -> Unit)
 
@@ -22,7 +23,7 @@ class NumberScreen(
     private var text = ""
 
     override fun onGetTemplate(): Template {
-        val list = ItemList.Builder().setNoItemsMessage("Wpisz liczbę, np. 23,4")
+        val list = ItemList.Builder().setNoItemsMessage(tr("Wpisz liczbę, np. 23,4", "Type a number, e.g. 23.4"))
         val current = choices(text)
         current.forEach { choice ->
             val row = Row.Builder().setTitle(choice.title).setOnClickListener(choice.onClick)

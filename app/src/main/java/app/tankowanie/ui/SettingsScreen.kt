@@ -16,6 +16,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,12 +50,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.tankowanie.AppLanguage
 import app.tankowanie.data.Fuel
 import app.tankowanie.data.Settings
 import app.tankowanie.data.Snapshot
 import app.tankowanie.data.parseKm
 import app.tankowanie.data.plainHundredths
 import app.tankowanie.data.plainKm
+import app.tankowanie.tr
 import app.tankowanie.trip.AutoTrips
 import app.tankowanie.trip.SetupStep
 import app.tankowanie.update.UpdateSettings
@@ -67,7 +70,7 @@ fun SettingsScreen(snapshot: Snapshot, padding: PaddingValues, onChange: ((Setti
         Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState())
             .padding(horizontal = Edge).padding(bottom = 32.dp),
     ) {
-        Section("Auto")
+        Section(tr("Auto", "Car"))
         Row(Modifier.padding(vertical = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Fuel.entries.forEach { fuel ->
                 ChoiceButton(fuel.label, fuel == settings.fuel) { onChange { it.copy(fuel = fuel) } }
@@ -75,29 +78,37 @@ fun SettingsScreen(snapshot: Snapshot, padding: PaddingValues, onChange: ((Setti
         }
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             var tank by rememberSaveable { mutableStateOf(settings.tankLitres?.toString().orEmpty()) }
-            NumberField("Pojemność baku", "l", tank, { text ->
+            NumberField(tr("Pojemność baku", "Tank size"), "l", tank, { text ->
                 tank = text
                 onChange { it.copy(tankLitres = parseKm(text)?.let { t -> (t + 5) / 10 }?.takeIf { l -> l in 10..200 }) }
             }, Modifier, ImeAction.Next, weight = Modifier.weight(1f))
             var consumption by rememberSaveable { mutableStateOf(settings.startConsumption?.let(::plainKm).orEmpty()) }
-            NumberField("Typowe spalanie", "l/100", consumption, { text ->
+            NumberField(tr("Typowe spalanie", "Typical use"), "l/100", consumption, { text ->
                 consumption = text
                 onChange { it.copy(startConsumption = parseKm(text)?.takeIf { c -> c in 10..400 }) }
             }, Modifier, ImeAction.Done, weight = Modifier.weight(1.15f))
         }
-        Note("Typowego spalania używam tylko do czasu, aż zmierzę prawdziwe.")
+        Note(tr("Typowego spalania używam tylko do czasu, aż zmierzę prawdziwe.", "The typical value counts only until I have measured the real one."))
 
-        Section("Automatyczny zapis tras")
+        Section(tr("Automatyczny zapis tras", "Automatic trips"))
         AutoTripsSetup(settings, onChange)
 
-        Section("Ceny paliw")
+        Section(tr("Ceny paliw", "Fuel prices"))
         val last = snapshot.prices.weeks.last()
         last.zloty[settings.fuel]?.let {
             Note(
-                "${settings.fuel.label}: średnio ${plainHundredths((it * 100).roundToInt())} zł/l, stan na ${formatShort(last.date)}. " +
-                    "Źródło: Komisja Europejska, Weekly Oil Bulletin. Nowe ceny pobieram raz w tygodniu.",
+                tr(
+                    "${settings.fuel.label}: średnio ${plainHundredths((it * 100).roundToInt())} zł/l, stan na ${formatShort(last.date)}. " +
+                        "Źródło: Komisja Europejska, Weekly Oil Bulletin. Nowe ceny pobieram raz w tygodniu.",
+                    "${settings.fuel.label}: ${plainHundredths((it * 100).roundToInt())} zł/l on average as of ${formatShort(last.date)}. " +
+                        "Source: European Commission, Weekly Oil Bulletin. New prices are downloaded once a week.",
+                ),
             )
         }
+
+        // Nazwa po obu stronach, żeby dało się ją znaleźć także w obcym języku.
+        Section(tr("Język · Language", "Language · Język"))
+        LanguageChoice()
 
         UpdateSettings()
         StudioBadge()
@@ -138,10 +149,10 @@ private fun AutoTripsSetup(settings: Settings, onChange: ((Settings) -> Settings
     }
 
     if (step == null) {
-        Note("Włączony. Gdy telefon połączy się z autem ${settings.carName}, zacznę mierzyć trasę, a po rozłączeniu ją zapiszę.")
+        Note(tr("Włączony. Gdy telefon połączy się z autem ${settings.carName}, zacznę mierzyć trasę, a po rozłączeniu ją zapiszę.", "On. When the phone connects to ${settings.carName}, I start measuring the trip, and save it when it disconnects."))
         // Xiaomi domyślnie nie pozwala budzić aplikacji w tle, a stanu tego przełącznika nie da się oficjalnie odczytać.
         if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) {
-            Note("Na telefonie Xiaomi włącz jeszcze autostart aplikacji Tankowanie w ustawieniach telefonu. Bez tego system może nie obudzić jej w aucie.")
+            Note(tr("Na telefonie Xiaomi włącz jeszcze autostart aplikacji Tankowanie w ustawieniach telefonu. Bez tego system może nie obudzić jej w aucie.", "On a Xiaomi phone also turn on autostart for Fuel Log in the phone settings. Without it the system may not wake the app in the car."))
         }
     } else {
         Note(step.why)
@@ -158,7 +169,7 @@ private fun AutoTripsSetup(settings: Settings, onChange: ((Settings) -> Settings
                 onChange { it.copy(carAddress = null, carName = null) }
             },
             Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp),
-        ) { Text("Odłącz auto ${settings.carName}", fontSize = 16.sp) }
+        ) { Text(tr("Odłącz auto ${settings.carName}", "Unlink ${settings.carName}"), fontSize = 16.sp) }
     }
 
     if (picking) {
@@ -166,10 +177,10 @@ private fun AutoTripsSetup(settings: Settings, onChange: ((Settings) -> Settings
         AlertDialog(
             onDismissRequest = { picking = false },
             shape = RoundedCornerShape(12.dp),
-            title = { Text("Które to auto?", fontSize = 20.sp) },
+            title = { Text(tr("Które to auto?", "Which one is your car?"), fontSize = 20.sp) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    if (devices.isEmpty()) Text("Nie ma sparowanych urządzeń. Połącz telefon z autem w ustawieniach Bluetooth.")
+                    if (devices.isEmpty()) Text(tr("Nie ma sparowanych urządzeń. Połącz telefon z autem w ustawieniach Bluetooth.", "No paired devices. Connect the phone to the car in the Bluetooth settings."))
                     devices.forEach { device ->
                         @Suppress("MissingPermission")
                         val name = device.name ?: device.address
@@ -188,7 +199,7 @@ private fun AutoTripsSetup(settings: Settings, onChange: ((Settings) -> Settings
                     }
                 }
             },
-            confirmButton = { TextButton({ picking = false }) { Text("Anuluj") } },
+            confirmButton = { TextButton({ picking = false }) { Text(tr("Anuluj", "Cancel")) } },
         )
     }
 }
@@ -200,6 +211,25 @@ private fun Context.activity(): Activity? {
         context = context.baseContext
     }
     return null
+}
+
+/** Język aplikacji: jak w telefonie, polski albo angielski. */
+@Composable
+private fun LanguageChoice() {
+    val context = LocalContext.current
+    val chosen = AppLanguage.chosen(context)
+    FlowRow(
+        Modifier.padding(vertical = 8.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf(null to tr("Jak w telefonie", "Same as phone"), "pl" to "Polski", "en" to "English").forEach { (tag, name) ->
+            ChoiceButton(name, tag == chosen) {
+                AppLanguage.choose(context, tag)
+                // Od Androida 13 ekran odświeża sam system.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) context.activity()?.recreate()
+            }
+        }
+    }
 }
 
 /** Wybór jednej z kilku krótkich opcji. */

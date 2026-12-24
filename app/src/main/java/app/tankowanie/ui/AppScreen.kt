@@ -51,11 +51,16 @@ import app.tankowanie.data.formatMoney
 import app.tankowanie.data.frequentTrips
 import app.tankowanie.data.plainConsumption
 import app.tankowanie.data.title
+import app.tankowanie.tr
 import kotlinx.coroutines.launch
 
 internal val Edge = 20.dp
 
-enum class Tab(val label: String) { JOURNAL("Dziennik"), STATS("Statystyki"), SETTINGS("Ustawienia") }
+enum class Tab(private val pl: String, private val en: String) {
+    JOURNAL("Dziennik", "Journal"), STATS("Statystyki", "Statistics"), SETTINGS("Ustawienia", "Settings");
+
+    val label: String get() = tr(pl, en)
+}
 
 @Composable
 fun AppScreen(
@@ -94,8 +99,8 @@ fun AppScreen(
                     .navigationBarsPadding().padding(horizontal = Edge, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BigButton("Podróż", Modifier.weight(1f)) { open(Kind.TRIP) }
-                BigButton("Tankowanie", Modifier.weight(1f)) { open(Kind.REFUEL) }
+                BigButton(tr("Podróż", "Trip"), Modifier.weight(1f)) { open(Kind.TRIP) }
+                BigButton(tr("Tankowanie", "Refuel"), Modifier.weight(1f)) { open(Kind.REFUEL) }
             }
         },
     ) { padding ->
@@ -121,7 +126,7 @@ fun AppScreen(
                 onDelete(entry)
                 formKind = null
                 scope.launch {
-                    val result = snackbar.showSnackbar("Usunięto wpis", actionLabel = "Cofnij")
+                    val result = snackbar.showSnackbar(tr("Usunięto wpis", "Entry deleted"), actionLabel = tr("Cofnij", "Undo"))
                     if (result == SnackbarResult.ActionPerformed) onSave(entry)
                 }
             },
@@ -185,10 +190,10 @@ private fun Range(snapshot: Snapshot) {
         Hero(null, "") { Hint(Forecast.missing(snapshot.stats, snapshot.settings).orEmpty()) }
         return
     }
-    Hero("${forecast.rangeKm}", "km zasięgu") {
+    Hero("${forecast.rangeKm}", tr("km zasięgu", "km of range")) {
         val advice = forecast.advice
         Text(
-            advice?.title() ?: "Na razie nie trzeba tankować",
+            advice?.title() ?: tr("Na razie nie trzeba tankować", "No need to refuel yet"),
             color = SignInk, fontSize = 20.sp, fontWeight = FontWeight.Bold,
         )
         advice?.let { Text(it.amount(), color = SignInk, fontSize = 17.sp) }
@@ -199,13 +204,18 @@ private fun Range(snapshot: Snapshot) {
 private fun Consumption(stats: Stats) {
     val average = stats.averageConsumption
     if (average == null) {
-        Hero(null, "") { Hint("Spalanie policzę po drugim tankowaniu do pełna.") }
+        Hero(null, "") { Hint(tr("Spalanie policzę po drugim tankowaniu do pełna.", "I will know the consumption after the second full refuel.")) }
         return
     }
     Hero(plainConsumption(average), "l/100 km") {
-        val tanks = if (stats.measuredTanks == 1) "1 baku" else "${stats.measuredTanks} baków"
+        val tanks = stats.measuredTanks
         val cost = stats.tripCostGrosze(1000)?.let(::formatMoney)
-        Text("Średnio z $tanks, $cost za 100\u00A0km", color = SignInk, fontSize = 17.sp)
+        Text(
+            tr(
+                "Średnio z ${if (tanks == 1) "1 baku" else "$tanks baków"}, $cost za 100\u00A0km",
+                "Average of ${if (tanks == 1) "1 tank" else "$tanks tanks"}, $cost per 100\u00A0km",
+            ),
+            color = SignInk, fontSize = 17.sp)
     }
 }
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tankowanie.AppLanguage
 import app.tankowanie.data.DrivingStats
 import app.tankowanie.data.Kind
 import app.tankowanie.data.Snapshot
@@ -31,17 +32,19 @@ import app.tankowanie.data.day
 import app.tankowanie.data.formatLitres
 import app.tankowanie.data.formatMoney
 import app.tankowanie.data.plainConsumption
+import app.tankowanie.tr
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
-private enum class Period(val label: String, val days: Long?) { MONTH("30 dni", 30), YEAR("12 miesięcy", 365), ALL("Wszystko", null) }
+private enum class Period(private val pl: String, private val en: String, val days: Long?) {
+    MONTH("30 dni", "30 days", 30), YEAR("12 miesięcy", "12 months", 365), ALL("Wszystko", "All", null);
 
-private val PL = Locale.forLanguageTag("pl-PL")
-private val short = DateTimeFormatter.ofPattern("d MMM", PL)
-internal fun formatShort(date: LocalDate): String = date.format(short)
-private fun oneDecimal(value: Double) = "%.1f".format(PL, value)
+    val label: String get() = tr(pl, en)
+}
+
+internal fun formatShort(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d MMM", AppLanguage.locale))
+private fun oneDecimal(value: Double) = "%.1f".format(AppLanguage.locale, value)
 
 @Composable
 fun StatsScreen(snapshot: Snapshot, padding: PaddingValues) {
@@ -59,48 +62,48 @@ fun StatsScreen(snapshot: Snapshot, padding: PaddingValues) {
             Period.entries.forEach { ChoiceButton(it.label, it == period) { period = it } }
         }
 
-        Section("Jazda")
-        Line("Dystans", "${stats.km.roundToInt()} km")
-        Line("Trasy", "${stats.trips}")
-        if (stats.trips > 0) Line("Najdłuższa trasa", "${oneDecimal(stats.longestKm)} km")
+        Section(tr("Jazda", "Driving"))
+        Line(tr("Dystans", "Distance"), "${stats.km.roundToInt()} km")
+        Line(tr("Trasy", "Trips"), "${stats.trips}")
+        if (stats.trips > 0) Line(tr("Najdłuższa trasa", "Longest trip"), "${oneDecimal(stats.longestKm)} km")
         val gps = stats.measured
         if (gps != null) {
-            Line("Czas za kierownicą", formatDuration(gps.drivingS))
-            Line("Średnia prędkość bez postojów", "${gps.averageKmh} km/h")
-            Line("Najwyższa prędkość", "${gps.maxKmh} km/h")
-            Line("Postoje na trasie", "${gps.standingPercent}% czasu")
-            Line("Gwałtowne hamowania", "${oneDecimal(gps.brakesPer100Km)} na 100 km")
-            Line("Gwałtowne przyspieszenia", "${oneDecimal(gps.startsPer100Km)} na 100 km")
+            Line(tr("Czas za kierownicą", "Time at the wheel"), formatDuration(gps.drivingS))
+            Line(tr("Średnia prędkość bez postojów", "Average speed without stops"), "${gps.averageKmh} km/h")
+            Line(tr("Najwyższa prędkość", "Top speed"), "${gps.maxKmh} km/h")
+            Line(tr("Postoje na trasie", "Standing still"), tr("${gps.standingPercent}% czasu", "${gps.standingPercent}% of the time"))
+            Line(tr("Gwałtowne hamowania", "Harsh braking"), tr("${oneDecimal(gps.brakesPer100Km)} na 100 km", "${oneDecimal(gps.brakesPer100Km)} per 100 km"))
+            Line(tr("Gwałtowne przyspieszenia", "Hard acceleration"), tr("${oneDecimal(gps.startsPer100Km)} na 100 km", "${oneDecimal(gps.startsPer100Km)} per 100 km"))
         } else {
             Note(
                 if (snapshot.settings.carAddress == null) {
-                    "Czas, prędkość i styl jazdy pokażę, gdy włączysz automatyczny zapis tras w ustawieniach."
+                    tr("Czas, prędkość i styl jazdy pokażę, gdy włączysz automatyczny zapis tras w ustawieniach.", "Turn on automatic trips in the settings to see time, speed and driving style.")
                 } else {
-                    "Czas, prędkość i styl jazdy pokażę po pierwszej trasie zapisanej automatycznie."
+                    tr("Czas, prędkość i styl jazdy pokażę po pierwszej trasie zapisanej automatycznie.", "Time, speed and driving style will show after the first trip recorded automatically.")
                 },
             )
         }
 
-        Section("Paliwo")
-        Line("Wydatki", formatMoney(stats.spentGrosze))
-        Line("Zatankowano", formatLitres((stats.litres * 100).roundToInt()))
+        Section(tr("Paliwo", "Fuel"))
+        Line(tr("Wydatki", "Spent"), formatMoney(stats.spentGrosze))
+        Line(tr("Zatankowano", "Refuelled"), formatLitres((stats.litres * 100).roundToInt()))
 
         val tanks = snapshot.stats.tanks.filter { it.consumption != null }.takeLast(8)
         if (tanks.size >= 2) {
-            Section("Spalanie kolejnych baków, l/100 km")
+            Section(tr("Spalanie kolejnych baków, l/100 km", "Consumption per tank, l/100 km"))
             BarChart(
                 tanks.map { Bar(formatShort(it.entries.last().day()), it.consumption!!, plainConsumption(it.consumption)) },
-                "Spalanie kolejnych baków",
+                tr("Spalanie kolejnych baków", "Consumption per tank"),
             )
         }
 
         if (stats.km > 0) {
-            Section("Kiedy jeździsz, km")
+            Section(tr("Kiedy jeździsz, km", "When you drive, km"))
             BarChart(
-                listOf("pon", "wt", "śr", "czw", "pt", "sob", "nd").zip(stats.kmByWeekday) { day, km ->
+                tr("pon wt śr czw pt sob nd", "Mon Tue Wed Thu Fri Sat Sun").split(' ').zip(stats.kmByWeekday) { day, km ->
                     Bar(day, km, "${km.roundToInt()}")
                 },
-                "Dystans według dnia tygodnia",
+                tr("Dystans według dnia tygodnia", "Distance by day of the week"),
             )
         }
 
@@ -108,7 +111,7 @@ fun StatsScreen(snapshot: Snapshot, padding: PaddingValues) {
         val from = today.minusDays(182)
         val average = snapshot.prices.weeks.filter { it.date >= from }.mapNotNull { w -> w.zloty[fuel]?.let { Point(w.date, it) } }
         if (average.size >= 2) {
-            Section("${fuel.label}: cena litra w pół roku, zł")
+            Section(tr("${fuel.label}: cena litra w pół roku, zł", "${fuel.label}: price per litre over six months, zł"))
             val own = snapshot.entries.filter { it.kind == Kind.REFUEL && it.day() >= average.first().date }
                 .map { Point(it.day(), it.grosze.toDouble() / it.centilitres) }
             PriceChart(average, own, today)

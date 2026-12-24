@@ -1,6 +1,7 @@
 package app.tankowanie.data
 
 import android.content.Context
+import app.tankowanie.AppLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -15,7 +16,8 @@ data class Snapshot(
 
     companion object {
         fun flow(context: Context): Flow<Snapshot> = combine(
-            Journal.dao(context).all(), SettingsStore.get(context).settings, PriceStore.get(context).prices, ::Snapshot,
-        )
+            Journal.dao(context).all(), SettingsStore.get(context).settings, PriceStore.get(context).prices,
+            AppLanguage.polish, // prognoza zawiera zdania, więc zmiana języka liczy ją od nowa
+        ) { entries, settings, prices, _ -> Snapshot(entries, settings, prices) }
     }
 }

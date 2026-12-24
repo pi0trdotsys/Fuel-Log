@@ -2,6 +2,7 @@ package app.tankowanie.data
 
 import android.content.Context
 import android.util.AtomicFile
+import app.tankowanie.tr
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -13,7 +14,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-enum class Fuel(val label: String) { PB95("Benzyna"), ON("Diesel"), LPG("LPG") }
+enum class Fuel(private val pl: String, private val en: String) {
+    PB95("Benzyna", "Petrol"), ON("Diesel", "Diesel"), LPG("LPG", "LPG");
+
+    val label: String get() = tr(pl, en)
+}
 
 data class WeekPrice(val date: LocalDate, val zloty: Map<Fuel, Double>)
 

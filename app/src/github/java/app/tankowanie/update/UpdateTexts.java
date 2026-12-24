@@ -55,10 +55,12 @@ public final class UpdateTexts {
             case DAMAGED: return pl ? "Pobrany plik jest niekompletny lub uszkodzony. Spróbuj ponownie." : "The downloaded file is incomplete or damaged. Try again.";
             case OTHER_APP: return pl ? "Plik z wydania to inna aplikacja. Nic nie zainstalowano." : "The released file is a different app. Nothing was installed.";
             case NOT_NEWER: return pl ? "Plik z wydania nie jest nowszy od tej aplikacji." : "The released file is not newer than this app.";
-            case OTHER_KEY: return pl ? "Nowa wersja ma inny podpis, więc Android jej nie przyjmie. Trzeba raz odinstalować aplikację i zainstalować ją od nowa."
-                : "The new version is signed with a different key, so Android will not accept it. Uninstall the app once and install it again.";
+            case OTHER_KEY: return pl ? "Nowa wersja ma inny podpis, więc Android jej nie przyjmie. Trzeba raz odinstalować aplikację i zainstalować ją od nowa, a to usuwa jej dane. Najpierw zapisz kopię, jeśli aplikacja to umie."
+                : "The new version is signed with a different key, so Android will not accept it. Uninstall the app once and install it again. This deletes its data, so save a backup first if the app offers one.";
             case NO_SPACE: return pl ? "Za mało miejsca na telefonie." : "Not enough space on the phone.";
             case CANCELLED: return pl ? "Aktualizacja przerwana. Możesz ją dokończyć w każdej chwili." : "Update cancelled. You can finish it at any time.";
+            case BUSY: return pl ? "Aktualizacja zamyka aplikację, a trwa zapis trasy. Zaktualizuj, gdy trasa się skończy."
+                : "An update closes the app, and a trip is being recorded. Update when it has ended.";
             default: return pl ? "Android odrzucił aktualizację. Spróbuj ponownie." : "Android refused the update. Try again.";
         }
     }

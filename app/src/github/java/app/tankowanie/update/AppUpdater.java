@@ -73,7 +73,7 @@ public final class AppUpdater {
 
     public enum Phase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, INSTALLING, FAILED }
 
-    public enum Problem { OFFLINE, LIMIT, SERVER, DAMAGED, OTHER_APP, NOT_NEWER, OTHER_KEY, NO_SPACE, CANCELLED, REFUSED }
+    public enum Problem { OFFLINE, LIMIT, SERVER, DAMAGED, OTHER_APP, NOT_NEWER, OTHER_KEY, NO_SPACE, CANCELLED, BUSY, REFUSED }
 
     /** What the update screen shows. */
     public static final class State {
@@ -123,7 +123,7 @@ public final class AppUpdater {
 
     private static State state = new State(Phase.IDLE, null, Collections.<UpdateFeed.Release>emptyList(), -1, null);
     private static boolean started;
-    private static boolean busy;
+    private static volatile boolean busy;
     /** Android's confirmation window, kept so that the button can open it again. */
     private static Intent confirmation;
 
@@ -171,7 +171,8 @@ public final class AppUpdater {
     /** Set while something must not be interrupted (an alarm, a recording): the app then offers and installs nothing. */
     public static void setBusy(boolean value) {
         busy = value;
-        set(state);
+        State s = state;
+        set(!value && s.problem == Problem.BUSY ? s.with(Phase.AVAILABLE, -1) : s);
     }
 
     /** The "check for updates" button. */
@@ -194,7 +195,11 @@ public final class AppUpdater {
         Context app = c.getApplicationContext();
         State s = state;
         if (s.phase == Phase.INSTALLING && confirmation != null) openConfirmation(app);
-        if (s.release == null || s.working() || busy) return;
+        if (s.release == null || s.working()) return;
+        if (busy) {
+            set(new State(Phase.FAILED, s.release, s.changes, -1, Problem.BUSY));
+            return;
+        }
         set(s.with(Phase.DOWNLOADING, 0));
         WORKER.execute(() -> {
             File apk = new File(app.getCacheDir(), "app-update.apk");
@@ -202,6 +207,7 @@ public final class AppUpdater {
                 download(app, s, apk);
                 Problem problem = verify(app, apk);
                 if (problem != null) throw new Refused(problem);
+                if (busy) throw new Refused(Problem.BUSY); // it has started while the file was coming down
                 post(s.with(Phase.INSTALLING, -1));
                 install(app, apk);
             } catch (IOException e) {
@@ -375,7 +381,7 @@ public final class AppUpdater {
         connection.setReadTimeout(30_000);
         connection.setRequestProperty("User-Agent", REPO.substring(REPO.indexOf('/') + 1) + "-update-check");
         int code = connection.getResponseCode();
-        if (code == 200) return new Source(connection.getInputStream(), connection.getContentLengthLong(), connection);
+        if (code == 200) return new Source(connection.getInputStream(), Build.VERSION.SDK_INT >= 24 ? connection.getContentLengthLong() : connection.getContentLength(), connection);
         connection.disconnect();
         throw new Refused(code == 403 || code == 429 ? Problem.LIMIT : Problem.SERVER);
     }

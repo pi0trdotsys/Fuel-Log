@@ -57,6 +57,7 @@ import app.tankowanie.data.plainHundredths
 import app.tankowanie.data.plainKm
 import app.tankowanie.trip.AutoTrips
 import app.tankowanie.trip.SetupStep
+import app.tankowanie.update.UpdateSettings
 import kotlin.math.roundToInt
 
 @Composable
@@ -97,6 +98,8 @@ fun SettingsScreen(snapshot: Snapshot, padding: PaddingValues, onChange: ((Setti
                     "Źródło: Komisja Europejska, Weekly Oil Bulletin. Nowe ceny pobieram raz w tygodniu.",
             )
         }
+
+        UpdateSettings()
     }
 }
 

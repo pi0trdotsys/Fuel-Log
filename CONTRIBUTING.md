@@ -13,9 +13,11 @@ PRs are squash-merged, so the **PR title becomes the commit** on `main`. The `PR
 Same as CI ([`ci.yml`](.github/workflows/ci.yml)), JDK 21:
 
 ```bash
-./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew testGithubDebugUnitTest testPlayDebugUnitTest --tests '*PlayVariantTest' lintGithubDebug lintPlayDebug assembleDebug
 ```
 
 The tests also render the screens to `app/build/screens/`, so UI changes can be looked at without a phone.
+
+Describe what changes for the user in [CHANGELOG.md](CHANGELOG.md), in Polish, like the app. The section of the newest version becomes the release description and the list of changes shown in the app.
 
 Never commit keystores, `local.properties` or other secrets.

@@ -1,0 +1,22 @@
+# Publishes a new version. First raise versionName and versionCode, add a "## <version>" section to CHANGELOG.md and
+# merge; then run this workflow. The same list of changes goes to the release and to the update window in the app.
+name: Release
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: pi0trdotsys/ci-workflows/.github/workflows/android-release.yml@672fe916d908133eb022b347010be9358ddd36f6 # main, 2026-12-24
+    with:
+      name: fuel-log
+      working-directory: .
+      gradle-tasks: ":app:testGithubDebugUnitTest :app:assembleGithubRelease"
+      apk: app/build/outputs/apk/github/release/*.apk
+    secrets:
+      keystore: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+      key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}

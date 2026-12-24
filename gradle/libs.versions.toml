@@ -8,6 +8,7 @@ room = "2.8.4"
 work = "2.11.2"
 carApp = "1.8.0"
 junit = "4.13.2"
+json = "20240303"
 robolectric = "4.18.1"
 coroutines = "1.10.2"
 
@@ -25,6 +26,7 @@ car-app = { module = "androidx.car.app:app", version.ref = "carApp" }
 car-app-projected = { module = "androidx.car.app:app-projected", version.ref = "carApp" }
 car-app-testing = { module = "androidx.car.app:app-testing", version.ref = "carApp" }
 junit = { module = "junit:junit", version.ref = "junit" }
+json = { module = "org.json:json", version.ref = "json" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 

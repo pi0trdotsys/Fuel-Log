@@ -15,6 +15,17 @@ android {
         versionCode = 1
         versionName = "0.1"
     }
+    // „github" to APK z wydań i aktualizuje się z wnętrza aplikacji. Google Play tego zabrania i sam aktualizuje „play".
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("play") {
+            dimension = "distribution"
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -49,6 +60,7 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
     testImplementation(libs.robolectric)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.car.app.testing)

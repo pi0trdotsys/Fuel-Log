@@ -25,7 +25,8 @@ A small Android app that tells you how far you can still drive and when to refue
 - Trip: one number, or one tap for the most frequent distances
 - Refuel: litres, amount, and whether the tank was filled up; the price per litre is shown while typing
 - Android Auto: the same entries in two or three short steps
-- No account, no analytics. The internet is used only to download fuel prices; nothing is sent. The journal stays on the phone (Android's own backup may include it), and of a GPS trip only totals are saved, never the route
+- Updates from inside the app, always with the full list of changes, including those of skipped versions
+- No account, no analytics. The internet is used only to download fuel prices and, in the GitHub version, to look for updates in this repository's releases; nothing is sent. The journal stays on the phone (Android's own backup may include it), and of a GPS trip only totals are saved, never the route
 
 ## How it works
 
@@ -52,12 +53,21 @@ Needs JDK 21 and the Android SDK (platform 37).
 ```bash
 git clone https://github.com/pi0trdotsys/Fuel-Log.git
 cd Fuel-Log
-./gradlew assembleDebug
+./gradlew assembleGithubDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/`. For the car screen on a computer, use Google's [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
+The APK is written to `app/build/outputs/apk/github/debug/`. For the car screen on a computer, use Google's [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
 
 A real car only runs apps like this one when they are installed from a trusted source, for example a Google Play [internal testing track](https://developer.android.com/training/cars/testing). An APK copied to the phone is not enough.
+
+### Two variants
+
+- `github`: the APK from the releases. It updates itself from inside the app.
+- `play`: for Google Play, which updates apps itself and does not allow them to install their own updates. This variant has no updater and does not ask for the permission to install apps.
+
+### Releases
+
+The [Release workflow](.github/workflows/release.yml) builds and signs the `github` variant and publishes it. Before running it, raise `versionName` and `versionCode` in `app/build.gradle.kts` and describe the changes in [CHANGELOG.md](CHANGELOG.md); the app shows the same text before and after an update.
 
 ## Known limitations
 

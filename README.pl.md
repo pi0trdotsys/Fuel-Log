@@ -25,7 +25,8 @@ Mała aplikacja na Androida, która mówi, ile jeszcze przejedziesz i kiedy zata
 - Podróż: jedna liczba albo jedno dotknięcie dla najczęstszych tras
 - Tankowanie: litry, kwota i informacja, czy było do pełna; cena za litr widoczna podczas wpisywania
 - Android Auto: te same wpisy w dwóch lub trzech krótkich krokach
-- Bez konta i bez analityki. Internet służy tylko do pobierania cen paliw; aplikacja niczego nie wysyła. Dziennik zostaje na telefonie (może go objąć kopia zapasowa Androida), a z trasy GPS zapisywane są tylko sumy, nigdy jej przebieg
+- Aktualizacje z wnętrza aplikacji, zawsze z pełną listą zmian, także z pominiętych wersji
+- Bez konta i bez analityki. Internet służy tylko do pobierania cen paliw, a w wersji z GitHuba także do sprawdzania nowych wydań w tym repozytorium; aplikacja niczego nie wysyła. Dziennik zostaje na telefonie (może go objąć kopia zapasowa Androida), a z trasy GPS zapisywane są tylko sumy, nigdy jej przebieg
 
 ## Jak to działa
 
@@ -52,12 +53,21 @@ Potrzebne: JDK 21 i Android SDK (platforma 37).
 ```bash
 git clone https://github.com/pi0trdotsys/Fuel-Log.git
 cd Fuel-Log
-./gradlew assembleDebug
+./gradlew assembleGithubDebug
 ```
 
-Plik APK powstaje w `app/build/outputs/apk/debug/`. Ekran auta na komputerze pokaże [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu) od Google.
+Plik APK powstaje w `app/build/outputs/apk/github/debug/`. Ekran auta na komputerze pokaże [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu) od Google.
 
 Prawdziwe auto uruchamia takie aplikacje tylko z zaufanego źródła, na przykład z [testów wewnętrznych](https://developer.android.com/training/cars/testing) w Google Play. Samo wgranie pliku APK na telefon nie wystarczy.
+
+### Dwa warianty
+
+- `github`: plik APK z wydań. Aktualizuje się z wnętrza aplikacji.
+- `play`: do Google Play, który sam aktualizuje aplikacje i zabrania im instalować własne aktualizacje. Ten wariant nie ma mechanizmu aktualizacji ani uprawnienia do instalowania aplikacji.
+
+### Wydania
+
+[Workflow Release](.github/workflows/release.yml) buduje i podpisuje wariant `github`, a potem go publikuje. Przed uruchomieniem podnieś `versionName` i `versionCode` w `app/build.gradle.kts` i opisz zmiany w [CHANGELOG.md](CHANGELOG.md); ten sam tekst aplikacja pokazuje przed aktualizacją i po niej.
 
 ## Znane ograniczenia
 

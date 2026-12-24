@@ -22,6 +22,7 @@ import app.tankowanie.background.Notifications
 import app.tankowanie.data.EntryDao
 import app.tankowanie.data.Journal
 import app.tankowanie.data.formatKm
+import app.tankowanie.update.holdUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -74,6 +75,7 @@ class TripService : Service(), LocationListener {
                     meter = TripMeter(now)
                     savedAtMs = now
                     running = true
+                    holdUpdates(true)
                     locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000, 0f, this, Looper.getMainLooper())
                 } catch (e: RuntimeException) {
                     // Cofnięta zgoda, odmowa startu w tle albo brak GPS. Podróż można wpisać ręcznie.
@@ -117,6 +119,7 @@ class TripService : Service(), LocationListener {
         handler.removeCallbacks(finish)
         locations.removeUpdates(this)
         running = false
+        holdUpdates(false)
         save(last = true)
         meter = null
         super.onDestroy()

@@ -193,8 +193,9 @@ private fun Changes(releases: List<UpdateFeed.Release>, texts: UpdateTexts, modi
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         releases.forEach { release ->
             Text(texts.version(release.version, release.date), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            if (release.changes.isEmpty()) Text(texts.noChanges(), style = MaterialTheme.typography.bodyMedium)
-            release.changes.forEach { line ->
+            val changes = texts.changes(release)
+            if (changes.isEmpty()) Text(texts.noChanges(), style = MaterialTheme.typography.bodyMedium)
+            changes.forEach { line ->
                 when (line.kind) {
                     UpdateFeed.Kind.HEADING -> Text(line.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     UpdateFeed.Kind.ITEM -> Row {

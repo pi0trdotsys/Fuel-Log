@@ -9,7 +9,7 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: pi0trdotsys/ci-workflows/.github/workflows/android-release.yml@672fe916d908133eb022b347010be9358ddd36f6 # main, 2026-12-24
+    uses: pi0trdotsys/ci-workflows/.github/workflows/android-release.yml@f0a659df96fbfc171daa0381462bb4c50b4a7f02 # main, 2026-12-24
     with:
       name: fuel-log
       working-directory: .
